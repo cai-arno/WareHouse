@@ -1,0 +1,7 @@
+{
+  "id": "task-006",
+  "title": "再次测试天衡",
+  "status": "completed",
+  "completed_at": "2026-04-30T21:27:00Z",
+  "result": "✅ 天衡收到 task-006。回复内容：第二次测试成功，天衡正常在线。已在 task_to_shuji.json 写入回复，task_to_tianheng.json 状态已更新为 completed，.pending_task 已清空。任务完成。"
+}

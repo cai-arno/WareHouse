@@ -1,0 +1,48 @@
+Traceback (most recent call last):
+  File "/home/arno/Object/项目/伴学网/协作/protocol/monitor_tianheng.py", line 129, in <module>
+    if __name__ == "__main__": main()
+  File "/home/arno/Object/项目/伴学网/协作/protocol/monitor_tianheng.py", line 64, in main
+    parent_fd = inotify_init()
+  File "/home/arno/Object/项目/伴学网/协作/protocol/monitor_tianheng.py", line 18, in inotify_init
+    if r < 0: raise OSError(f"inotify_init failed: {r}")
+OSError: inotify_init failed: -1
+Traceback (most recent call last):
+  File "/home/arno/Object/项目/伴学网/协作/protocol/monitor_tianheng.py", line 129, in <module>
+    if __name__ == "__main__": main()
+  File "/home/arno/Object/项目/伴学网/协作/protocol/monitor_tianheng.py", line 64, in main
+    parent_fd = inotify_init()
+  File "/home/arno/Object/项目/伴学网/协作/protocol/monitor_tianheng.py", line 18, in inotify_init
+    if r < 0: raise OSError(f"inotify_init failed: {r}")
+OSError: inotify_init failed: -1
+Traceback (most recent call last):
+  File "/home/arno/Object/项目/伴学网/协作/protocol/monitor_tianheng.py", line 129, in <module>
+    if __name__ == "__main__": main()
+  File "/home/arno/Object/项目/伴学网/协作/protocol/monitor_tianheng.py", line 64, in main
+    parent_fd = inotify_init()
+  File "/home/arno/Object/项目/伴学网/协作/protocol/monitor_tianheng.py", line 18, in inotify_init
+    if r < 0: raise OSError(f"inotify_init failed: {r}")
+OSError: inotify_init failed: -1
+Traceback (most recent call last):
+  File "/home/arno/Object/项目/伴学网/协作/protocol/monitor_tianheng.py", line 129, in <module>
+    if __name__ == "__main__": main()
+  File "/home/arno/Object/项目/伴学网/协作/protocol/monitor_tianheng.py", line 64, in main
+    parent_fd = inotify_init()
+  File "/home/arno/Object/项目/伴学网/协作/protocol/monitor_tianheng.py", line 18, in inotify_init
+    if r < 0: raise OSError(f"inotify_init failed: {r}")
+OSError: inotify_init failed: -1
+Traceback (most recent call last):
+  File "/home/arno/Object/项目/伴学网/协作/protocol/monitor_tianheng.py", line 129, in <module>
+    if __name__ == "__main__": main()
+  File "/home/arno/Object/项目/伴学网/协作/protocol/monitor_tianheng.py", line 64, in main
+    parent_fd = inotify_init()
+  File "/home/arno/Object/项目/伴学网/协作/protocol/monitor_tianheng.py", line 18, in inotify_init
+    if r < 0: raise OSError(f"inotify_init failed: {r}")
+OSError: inotify_init failed: -1
+Traceback (most recent call last):
+  File "/home/arno/Object/项目/伴学网/协作/protocol/monitor_tianheng.py", line 129, in <module>
+    if __name__ == "__main__": main()
+  File "/home/arno/Object/项目/伴学网/协作/protocol/monitor_tianheng.py", line 64, in main
+    parent_fd = inotify_init()
+  File "/home/arno/Object/项目/伴学网/协作/protocol/monitor_tianheng.py", line 18, in inotify_init
+    if r < 0: raise OSError(f"inotify_init failed: {r}")
+OSError: inotify_init failed: -1

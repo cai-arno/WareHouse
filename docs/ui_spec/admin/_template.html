@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>伴学网 - 管理后台</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!--
+    ============================================================
+    管理后台框架模板 — 请将此文件复制到新页面作为起点
+    使用说明：
+      1. 复制此文件，重命名为目标页面（如 courses.html）
+      2. 修改 <title> 和面包屑 <div class="breadcrumb"> 的当前页名称
+      3. 在 <main class="admin-main"> 内编写页面专属内容
+      4. 侧边栏菜单请在 <aside class="sidebar"> 中更新高亮 active 项
+    ============================================================
+    -->
+    <style>
+        /* ============================================================
+           全局变量（与各页面保持一致，修改时同步更新）
+           ============================================================ */
+        :root {
+            --primary: #2563EB; --primary-dark: #1D4ED8; --primary-bg: #EFF6FF; --primary-light: #60A5FA;
+            --success: #10B981; --success-bg: #DCFCE7;
+            --warning: #F59E0B; --warning-bg: #FEF3C7;
+            --error: #EF4444; --error-bg: #FEE2E2;
+            --purple: #8B5CF6; --purple-bg: #F3E8FF; --cyan: #06B6D4; --cyan-bg: #CFFAFE;
+            --text-dark: rgba(0,0,0,0.95); --text-body: rgba(0,0,0,0.85);
+            --text-muted: #64748B; --text-placeholder: #94A3B8;
+            --border: rgba(0,0,0,0.1); --border-light: rgba(0,0,0,0.05);
+            --bg: #F1F5F9; --bg-white: #FFFFFF; --bg-warm: #F6F5F4;
+            --font: 'Inter', system-ui, -apple-system, sans-serif;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.06);
+            --shadow-lg: 0 10px 15px rgba(0,0,0,0.1);
+            --radius-sm: 4px; --radius: 8px; --radius-lg: 12px; --radius-xl: 16px; --radius-full: 9999px;
+            --sidebar-w: 240px; --header-h: 60px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { height: 100%; }
+        body { font-family: var(--font); background: var(--bg); color: var(--text-body); line-height: 1.5; }
+
+        /* ============================================================
+           布局容器
+           ============================================================ */
+        .admin-layout {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* ============================================================
+           侧边栏
+           ============================================================ */
+        .sidebar {
+            width: var(--sidebar-w);
+            background: var(--bg-white);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+        .sidebar-logo {
+            height: var(--header-h);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 20px;
+            border-bottom: 1px solid var(--border-light);
+            text-decoration: none;
+        }
+        .sidebar-logo-icon {
+            width: 32px; height: 32px;
+            background: linear-gradient(135deg, var(--primary), var(--success));
+            border-radius: var(--radius);
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 18px; flex-shrink: 0;
+        }
+        .sidebar-logo-text { font-size: 16px; font-weight: 700; color: var(--text-dark); }
+        .sidebar-logo-sub { font-size: 11px; color: var(--text-muted); font-weight: 400; margin-left: auto; }
+        .sidebar-nav { flex: 1; padding: 12px; overflow-y: auto; }
+
+        /* 导航分组 */
+        .nav-group { margin-bottom: 20px; }
+        .nav-group-title {
+            font-size: 11px; font-weight: 600; color: var(--text-placeholder);
+            text-transform: uppercase; letter-spacing: 0.5px;
+            padding: 0 8px; margin-bottom: 4px;
+        }
+        .nav-item {
+            display: flex; align-items: center; gap: 10px;
+            padding: 9px 10px; border-radius: var(--radius);
+            font-size: 14px; font-weight: 500; color: var(--text-muted);
+            text-decoration: none; cursor: pointer; transition: all 0.15s;
+            margin-bottom: 2px;
+        }
+        .nav-item:hover { background: var(--bg-warm); color: var(--text-dark); }
+        .nav-item.active { background: var(--primary-bg); color: var(--primary); font-weight: 600; }
+        .nav-item.active .nav-icon { color: var(--primary); }
+        .nav-icon { font-size: 16px; width: 20px; text-align: center; flex-shrink: 0; }
+        .nav-badge {
+            margin-left: auto; padding: 2px 7px;
+            background: var(--error); color: white;
+            border-radius: var(--radius-full); font-size: 11px; font-weight: 600;
+        }
+        .nav-item.active .nav-badge { background: var(--primary); }
+
+        .sidebar-footer {
+            padding: 12px; border-top: 1px solid var(--border-light);
+        }
+        .sidebar-user {
+            display: flex; align-items: center; gap: 10px;
+            padding: 8px; border-radius: var(--radius);
+        }
+        .sidebar-avatar {
+            width: 32px; height: 32px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--purple));
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 13px; font-weight: 600; flex-shrink: 0;
+        }
+        .sidebar-user-info { flex: 1; min-width: 0; }
+        .sidebar-user-name { font-size: 13px; font-weight: 600; color: var(--text-dark); }
+        .sidebar-user-role { font-size: 11px; color: var(--text-muted); }
+
+        /* ============================================================
+           主区域
+           ============================================================ */
+        .admin-main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+        /* 顶部栏 */
+        .admin-header {
+            height: var(--header-h);
+            background: var(--bg-white);
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center;
+            padding: 0 24px; gap: 16px;
+            flex-shrink: 0;
+        }
+        .breadcrumb {
+            display: flex; align-items: center; gap: 6px;
+            font-size: 14px; color: var(--text-muted); flex: 1;
+        }
+        .breadcrumb a { color: var(--text-muted); text-decoration: none; }
+        .breadcrumb a:hover { color: var(--primary); }
+        .breadcrumb-sep { color: var(--text-placeholder); }
+        .breadcrumb-current { color: var(--text-dark); font-weight: 500; }
+        .header-actions { display: flex; align-items: center; gap: 8px; }
+        .header-btn {
+            width: 36px; height: 36px; border-radius: var(--radius);
+            border: 1px solid var(--border); background: transparent;
+            color: var(--text-muted); cursor: pointer; display: flex;
+            align-items: center; justify-content: center; font-size: 16px;
+            transition: all 0.15s; text-decoration: none; position: relative;
+        }
+        .header-btn:hover { background: var(--bg-warm); color: var(--text-dark); }
+        .header-btn .dot {
+            position: absolute; top: 6px; right: 6px;
+            width: 8px; height: 8px; background: var(--error);
+            border-radius: 50%; border: 2px solid white;
+        }
+        .header-search {
+            display: flex; align-items: center; gap: 8px;
+            background: var(--bg); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 6px 12px;
+        }
+        .header-search input {
+            border: none; background: transparent; outline: none;
+            font-size: 14px; color: var(--text-dark); width: 200px;
+        }
+        .header-search input::placeholder { color: var(--text-placeholder); }
+
+        /* 页面内容区 */
+        .admin-content {
+            flex: 1; overflow-y: auto; padding: 24px;
+        }
+
+        /* ============================================================
+           通用卡片组件
+           ============================================================ */
+        .card {
+            background: var(--bg-white); border-radius: var(--radius-lg);
+            border: 1px solid var(--border); overflow: hidden;
+        }
+        .card-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 16px 20px; border-bottom: 1px solid var(--border-light);
+        }
+        .card-title {
+            font-size: 15px; font-weight: 700; color: var(--text-dark);
+            display: flex; align-items: center; gap: 8px;
+        }
+        .card-body { padding: 20px; }
+
+        /* ============================================================
+           数据统计卡片
+           ============================================================ */
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px; margin-bottom: 24px;
+        }
+        .stat-card {
+            background: var(--bg-white); border-radius: var(--radius-lg);
+            border: 1px solid var(--border); padding: 20px;
+            display: flex; align-items: flex-start; gap: 16px;
+        }
+        .stat-icon {
+            width: 44px; height: 44px; border-radius: var(--radius);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px; flex-shrink: 0;
+        }
+        .stat-icon.blue { background: var(--primary-bg); }
+        .stat-icon.green { background: var(--success-bg); }
+        .stat-icon.orange { background: var(--warning-bg); }
+        .stat-icon.red { background: var(--error-bg); }
+        .stat-info { flex: 1; }
+        .stat-value { font-size: 26px; font-weight: 700; color: var(--text-dark); line-height: 1.2; }
+        .stat-label { font-size: 13px; color: var(--text-muted); margin-bottom: 4px; }
+        .stat-trend { display: flex; align-items: center; gap: 4px; font-size: 12px; }
+        .stat-trend.up { color: var(--success); }
+        .stat-trend.down { color: var(--error); }
+
+        /* ============================================================
+           表格组件
+           ============================================================ */
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        thead th {
+            padding: 10px 16px; font-size: 12px; font-weight: 600;
+            color: var(--text-muted); text-align: left;
+            background: var(--bg); border-bottom: 1px solid var(--border);
+        }
+        tbody td {
+            padding: 12px 16px; font-size: 14px; color: var(--text-dark);
+            border-bottom: 1px solid var(--border-light);
+        }
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr:hover { background: var(--bg-warm); }
+
+        /* ============================================================
+           按钮
+           ============================================================ */
+        .btn {
+            padding: 8px 16px; border-radius: var(--radius);
+            font-size: 13px; font-weight: 600; border: none;
+            cursor: pointer; transition: all 0.15s;
+            display: inline-flex; align-items: center; gap: 6px;
+            text-decoration: none;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-secondary { background: var(--bg-warm); color: var(--text-dark); border: 1px solid var(--border); }
+        .btn-secondary:hover { background: var(--bg); }
+        .btn-success { background: var(--success); color: white; }
+        .btn-danger { background: var(--error); color: white; }
+        .btn-sm { padding: 4px 10px; font-size: 12px; }
+        .btn-icon { padding: 6px; border-radius: var(--radius-sm); }
+
+        /* ============================================================
+           徽章
+           ============================================================ */
+        .badge {
+            display: inline-flex; align-items: center;
+            padding: 2px 8px; border-radius: var(--radius-full);
+            font-size: 11px; font-weight: 600;
+        }
+        .badge-success { background: var(--success-bg); color: var(--success); }
+        .badge-warning { background: var(--warning-bg); color: var(--warning); }
+        .badge-error { background: var(--error-bg); color: var(--error); }
+        .badge-primary { background: var(--primary-bg); color: var(--primary); }
+        .badge-gray { background: var(--bg); color: var(--text-muted); }
+
+        /* ============================================================
+           开关
+           ============================================================ */
+        .toggle {
+            width: 40px; height: 22px; background: #CBD5E1;
+            border-radius: var(--radius-full); position: relative;
+            cursor: pointer; transition: background 0.2s;
+        }
+        .toggle.active { background: var(--success); }
+        .toggle::after {
+            content: ''; position: absolute; top: 2px; left: 2px;
+            width: 18px; height: 18px; background: white;
+            border-radius: 50%; transition: transform 0.2s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+        .toggle.active::after { transform: translateX(18px); }
+
+        /* ============================================================
+           模态框
+           ============================================================ */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 1000; opacity: 0; pointer-events: none;
+            transition: opacity 0.2s;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .modal {
+            background: var(--bg-white); border-radius: var(--radius-xl);
+            width: 560px; max-width: 90vw; max-height: 90vh;
+            overflow: hidden; transform: scale(0.95);
+            transition: transform 0.2s;
+        }
+        .modal-overlay.active .modal { transform: scale(1); }
+        .modal-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 16px 20px; border-bottom: 1px solid var(--border-light);
+        }
+        .modal-title { font-size: 16px; font-weight: 700; color: var(--text-dark); }
+        .modal-close {
+            width: 32px; height: 32px; border-radius: var(--radius);
+            border: none; background: transparent; cursor: pointer;
+            font-size: 18px; color: var(--text-muted);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .modal-close:hover { background: var(--bg); }
+        .modal-body { padding: 20px; overflow-y: auto; max-height: 60vh; }
+        .modal-footer {
+            padding: 16px 20px; border-top: 1px solid var(--border-light);
+            display: flex; justify-content: flex-end; gap: 10px;
+        }
+
+        /* ============================================================
+           表单
+           ============================================================ */
+        .form-group { margin-bottom: 16px; }
+        .form-label {
+            display: block; font-size: 13px; font-weight: 600;
+            color: var(--text-dark); margin-bottom: 6px;
+        }
+        .form-input, .form-select, .form-textarea {
+            width: 100%; padding: 8px 12px; border: 1px solid var(--border);
+            border-radius: var(--radius); font-size: 14px; font-family: var(--font);
+            color: var(--text-dark); background: var(--bg-white);
+            transition: border-color 0.15s;
+        }
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none; border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+        }
+        .form-textarea { resize: vertical; min-height: 80px; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+        /* ============================================================
+           分页
+           ============================================================ */
+        .pagination {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 16px 20px; border-top: 1px solid var(--border-light);
+        }
+        .pagination-info { font-size: 13px; color: var(--text-muted); }
+        .pagination-controls { display: flex; gap: 4px; }
+        .page-btn {
+            width: 32px; height: 32px; border-radius: var(--radius);
+            border: 1px solid var(--border); background: var(--bg-white);
+            cursor: pointer; font-size: 13px; color: var(--text-muted);
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.15s;
+        }
+        .page-btn:hover { background: var(--bg-warm); color: var(--text-dark); }
+        .page-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+        .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        /* ============================================================
+           筛选栏
+           ============================================================ */
+        .filter-bar {
+            display: flex; align-items: center; gap: 12px;
+            padding: 16px 20px; background: var(--bg-warm);
+            border-bottom: 1px solid var(--border-light); flex-wrap: wrap;
+        }
+        .filter-item { display: flex; align-items: center; gap: 6px; }
+        .filter-label { font-size: 13px; color: var(--text-muted); white-space: nowrap; }
+        .filter-select {
+            padding: 5px 10px; border: 1px solid var(--border);
+            border-radius: var(--radius); font-size: 13px;
+            background: var(--bg-white); color: var(--text-dark);
+            cursor: pointer;
+        }
+        .filter-select:focus { outline: none; border-color: var(--primary); }
+        .filter-search {
+            display: flex; align-items: center; gap: 6px;
+            background: var(--bg-white); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 5px 10px; flex: 1; max-width: 240px;
+        }
+        .filter-search input {
+            border: none; background: transparent; outline: none;
+            font-size: 13px; color: var(--text-dark); flex: 1;
+        }
+
+        /* ============================================================
+           响应式
+           ============================================================ */
+        @media (max-width: 1024px) {
+            :root { --sidebar-w: 200px; }
+        }
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .admin-content { padding: 16px; }
+        }
+    </style>
+</head>
+<body>
+<div class="admin-layout">
+
+    <!-- ======================== 侧边栏 ======================== -->
+    <aside class="sidebar">
+        <a href="dashboard.html" class="sidebar-logo">
+            <div class="sidebar-logo-icon">📚</div>
+            <span class="sidebar-logo-text">伴学网</span>
+            <span class="sidebar-logo-sub">管理后台</span>
+        </a>
+
+        <nav class="sidebar-nav">
+            <!-- 数据分组 -->
+            <div class="nav-group">
+                <div class="nav-group-title">数据</div>
+                <a href="dashboard.html" class="nav-item <!--{active:dashboard}-->">
+                    <span class="nav-icon">📊</span> 数据看板
+                </a>
+            </div>
+
+            <!-- 用户分组 -->
+            <div class="nav-group">
+                <div class="nav-group-title">用户</div>
+                <a href="users.html" class="nav-item <!--{active:users}-->">
+                    <span class="nav-icon">👥</span> 用户管理
+                    <span class="nav-badge">new</span>
+                </a>
+            </div>
+
+            <!-- 内容分组 -->
+            <div class="nav-group">
+                <div class="nav-group-title">内容</div>
+                <a href="questions.html" class="nav-item <!--{active:questions}-->">
+                    <span class="nav-icon">📝</span> 题库管理
+                </a>
+                <a href="courses.html" class="nav-item <!--{active:courses}-->">
+                    <span class="nav-icon">📚</span> 课程管理
+                </a>
+                <a href="audit.html" class="nav-item <!--{active:audit}-->">
+                    <span class="nav-icon">🛡️</span> 内容审核
+                </a>
+            </div>
+
+            <!-- 交易分组 -->
+            <div class="nav-group">
+                <div class="nav-group-title">交易</div>
+                <a href="orders.html" class="nav-item <!--{active:orders}-->">
+                    <span class="nav-icon">💳</span> 订单管理
+                </a>
+            </div>
+
+            <!-- 系统分组 -->
+            <div class="nav-group">
+                <div class="nav-group-title">系统</div>
+                <a href="settings.html" class="nav-item <!--{active:settings}-->">
+                    <span class="nav-icon">⚙️</span> 系统设置
+                </a>
+            </div>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="sidebar-user">
+                <div class="sidebar-avatar">管</div>
+                <div class="sidebar-user-info">
+                    <div class="sidebar-user-name">管理员王老师</div>
+                    <div class="sidebar-user-role">超级管理员</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ======================== 主区域 ======================== -->
+    <main class="admin-main">
+
+        <!-- 顶部栏 -->
+        <header class="admin-header">
+            <div class="breadcrumb">
+                <a href="dashboard.html">首页</a>
+                <span class="breadcrumb-sep">›</span>
+                <!--{ breadcrumb }-->
+                <span class="breadcrumb-sep">›</span>
+                <span class="breadcrumb-current"><!--{ page_name }--></span>
+            </div>
+            <div class="header-actions">
+                <div class="header-search">
+                    <span>🔍</span>
+                    <input type="text" placeholder="搜索用户、订单...">
+                </div>
+                <a href="#" class="header-btn">🔔<span class="dot"></span></a>
+                <a href="#" class="header-btn">⚙️</a>
+            </div>
+        </header>
+
+        <!-- 页面内容（每个页面替换此部分） -->
+        <div class="admin-content">
+            <!--
+            ════════════════════════════════════════════════════════
+            页面内容从此处开始编写
+            ════════════════════════════════════════════════════════
+            -->
+
+            <!-- 示例：统计卡片 -->
+            <div class="stat-grid">
+                <div class="stat-card">
+                    <div class="stat-icon blue">👥</div>
+                    <div class="stat-info">
+                        <div class="stat-label">总用户数</div>
+                        <div class="stat-value">12,456</div>
+                        <div class="stat-trend up">↑ 12.5% vs 上月</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green">📝</div>
+                    <div class="stat-info">
+                        <div class="stat-label">今日做题</div>
+                        <div class="stat-value">3,892</div>
+                        <div class="stat-trend up">↑ 8.3% vs 昨日</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon orange">💰</div>
+                    <div class="stat-info">
+                        <div class="stat-label">本月收入</div>
+                        <div class="stat-value">¥ 89,432</div>
+                        <div class="stat-trend up">↑ 15.2% vs 上月</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon red">📚</div>
+                    <div class="stat-info">
+                        <div class="stat-label">课程数</div>
+                        <div class="stat-value">128</div>
+                        <div class="stat-trend down">↓ 2 vs 上月</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 示例：卡片 -->
+            <div class="card" style="margin-bottom:24px;">
+                <div class="card-header">
+                    <h2 class="card-title">📋 页面标题</h2>
+                    <button class="btn btn-primary btn-sm">+ 新增</button>
+                </div>
+                <div class="card-body">
+                    <!-- 页面内容 -->
+                    <p style="color:var(--text-muted); font-size:14px;">
+                        替换此内容为实际页面组件（表格、图表、表单等）。
+                    </p>
+                </div>
+            </div>
+
+            <!--
+            ════════════════════════════════════════════════════════
+            页面内容到此为止
+            ════════════════════════════════════════════════════════
+            -->
+        </div>
+    </main>
+</div>
+
+<!-- 通用模态框（所有后台页面共用） -->
+<div class="modal-overlay" id="baseModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 class="modal-title" id="modalTitle">标题</h3>
+            <button class="modal-close" onclick="closeBaseModal()">×</button>
+        </div>
+        <div class="modal-body" id="modalBody"><!-- 动态内容 --></div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeBaseModal()">取消</button>
+            <button class="btn btn-primary" onclick="confirmBaseModal()">确定</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    /* ============================================================
+       通用框架函数（各页面直接复用，无需重复定义）
+       ============================================================ */
+
+    // 侧边栏高亮激活（根据当前文件名自动激活对应菜单项）
+    (function initSidebarActive() {
+        const path = location.pathname.split('/').pop() || 'dashboard.html';
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.classList.remove('active');
+            if (item.getAttribute('href') === path) {
+                item.classList.add('active');
+            }
+        });
+    })();
+
+    // 通用提示
+    function showToast(msg, type = 'info') {
+        const colors = { success: '#10B981', error: '#EF4444', info: '#2563EB', warning: '#F59E0B' };
+        const toast = document.createElement('div');
+        toast.style.cssText = `position:fixed;bottom:24px;right:24px;background:${colors[type]||colors.info};color:white;padding:10px 20px;border-radius:8px;font-size:14px;font-weight:500;z-index:9999;box-shadow:0 4px 12px rgba(0,0,0,0.15);`;
+        toast.textContent = msg;
+        document.body.appendChild(toast);
+        setTimeout(() => { toast.style.opacity = '0'; toast.style.transition = 'opacity 0.3s'; setTimeout(() => toast.remove(), 300); }, 2500);
+    }
+
+    // 确认对话框
+    function confirm(msg, onOk) {
+        if (confirm(msg)) onOk();
+    }
+
+    // 通用模态框
+    function openBaseModal(title, bodyHTML) {
+        document.getElementById('modalTitle').textContent = title;
+        document.getElementById('modalBody').innerHTML = bodyHTML;
+        document.getElementById('baseModal').classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+    function closeBaseModal() {
+        document.getElementById('baseModal').classList.remove('active');
+        document.body.style.overflow = '';
+    }
+    function confirmBaseModal() {
+        // 各页面覆盖此函数处理提交逻辑
+        closeBaseModal();
+        showToast('操作成功', 'success');
+    }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeBaseModal(); });
+
+    // ESC 关闭模态
+</script>
+</body>
+</html>

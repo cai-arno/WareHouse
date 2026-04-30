@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>伴学网 - 课程详情</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #2563EB; --primary-dark: #1D4ED8; --primary-bg: #EFF6FF;
+            --success: #10B981; --success-bg: #DCFCE7;
+            --warning: #F59E0B; --warning-bg: #FEF3C7;
+            --error: #EF4444; --error-bg: #FEE2E2;
+            --purple: #8B5CF6; --purple-bg: #F3E8FF;
+            --text-dark: rgba(0,0,0,0.95); --text-body: rgba(0,0,0,0.85);
+            --text-muted: #64748B; --text-placeholder: #94A3B8;
+            --border: rgba(0,0,0,0.1); --border-light: rgba(0,0,0,0.05);
+            --bg: #F8FAFC; --bg-white: #FFFFFF; --bg-warm: #F6F5F4;
+            --font: 'Inter', system-ui, -apple-system, sans-serif;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.06);
+            --shadow-lg: 0 10px 15px rgba(0,0,0,0.1);
+            --shadow-blue: 0 4px 14px rgba(37,99,235,0.25);
+            --radius-sm: 4px; --radius: 8px; --radius-lg: 12px; --radius-xl: 16px; --radius-full: 9999px;
+        }
+        body { font-family: var(--font); background: var(--bg); color: var(--text-body); line-height: 1.5; }
+
+        /* Navbar */
+        .navbar { height: 64px; background: var(--bg-white); border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+        .navbar-brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; color: var(--primary); text-decoration: none; }
+        .navbar-brand-icon { width: 36px; height: 36px; background: linear-gradient(135deg, var(--primary), var(--success)); border-radius: var(--radius); display: flex; align-items: center; justify-content: center; color: white; font-size: 20px; }
+        .navbar-menu { display: flex; align-items: center; gap: 4px; }
+        .nav-link { color: var(--text-muted); font-size: 15px; font-weight: 500; padding: 8px 16px; border-radius: var(--radius); text-decoration: none; transition: all 0.2s; }
+        .nav-link:hover { color: var(--text-dark); background: var(--bg-warm); }
+        .nav-link.active { color: var(--primary); background: var(--primary-bg); }
+        .navbar-actions { display: flex; align-items: center; gap: 12px; }
+        .user-avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--purple)); display: flex; align-items: center; justify-content: center; color: white; font-size: 16px; font-weight: 600; cursor: pointer; }
+
+        /* Course Hero */
+        .course-hero { background: linear-gradient(135deg, #1E3A5F 0%, #2D4A6F 50%, #1D4ED8 100%); color: white; padding: 40px 0; }
+        .course-container { max-width: 1200px; margin: 0 auto; padding: 0 24px; display: grid; grid-template-columns: 1fr 380px; gap: 40px; align-items: start; }
+        .course-breadcrumb { font-size: 13px; opacity: 0.8; margin-bottom: 16px; }
+        .course-breadcrumb a { color: white; opacity: 0.8; text-decoration: none; }
+        .course-breadcrumb a:hover { opacity: 1; }
+        .course-title { font-size: 32px; font-weight: 700; margin-bottom: 12px; line-height: 1.3; }
+        .course-subtitle { font-size: 16px; opacity: 0.9; margin-bottom: 20px; }
+        .course-meta { display: flex; flex-wrap: wrap; gap: 20px; font-size: 14px; opacity: 0.9; margin-bottom: 24px; }
+        .course-meta-item { display: flex; align-items: center; gap: 6px; }
+        .course-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+        .course-tag { padding: 4px 12px; border-radius: var(--radius-full); font-size: 12px; font-weight: 600; }
+        .course-tag.math { background: rgba(37,99,235,0.3); }
+        .course-tag.level { background: rgba(245,158,11,0.3); }
+        .course-tag.popular { background: rgba(239,68,68,0.3); }
+
+        /* Course Card */
+        .course-card { background: white; border-radius: var(--radius-xl); overflow: hidden; box-shadow: var(--shadow-lg); position: sticky; top: 88px; }
+        .course-card-thumb { height: 180px; background: linear-gradient(135deg, #1E3A5F, #2D4A6F); display: flex; align-items: center; justify-content: center; font-size: 64px; position: relative; }
+        .course-card-thumb::after { content: '▶'; position: absolute; width: 60px; height: 60px; background: rgba(255,255,255,0.9); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; color: var(--primary); box-shadow: var(--shadow-md); cursor: pointer; }
+        .course-card-body { padding: 24px; }
+        .course-price { display: flex; align-items: baseline; gap: 8px; margin-bottom: 16px; }
+        .course-price-value { font-size: 32px; font-weight: 700; color: var(--error); }
+        .course-price-original { font-size: 16px; color: var(--text-muted); text-decoration: line-through; }
+        .course-price-tag { padding: 4px 8px; background: var(--error-bg); color: var(--error); font-size: 12px; font-weight: 600; border-radius: var(--radius-sm); }
+        .course-actions { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+        .btn { padding: 12px 24px; border-radius: var(--radius); font-size: 15px; font-weight: 600; border: none; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); box-shadow: var(--shadow-blue); }
+        .btn-warning { background: var(--warning); color: white; }
+        .btn-warning:hover { background: #D97706; }
+        .btn-secondary { background: var(--bg-warm); color: var(--text-dark); border: 1px solid var(--border); }
+        .btn-secondary:hover { background: var(--bg); }
+        .course-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-top: 20px; border-top: 1px solid var(--border-light); }
+        .course-stat { text-align: center; }
+        .course-stat-value { font-size: 18px; font-weight: 700; color: var(--text-dark); }
+        .course-stat-label { font-size: 12px; color: var(--text-muted); }
+
+        /* Content */
+        .course-content { max-width: 1200px; margin: 0 auto; padding: 32px 24px; display: grid; grid-template-columns: 1fr 340px; gap: 32px; }
+
+        /* Tabs */
+        .tabs { display: flex; gap: 4px; background: var(--bg-white); border: 1px solid var(--border); border-radius: var(--radius); padding: 4px; width: fit-content; margin-bottom: 24px; }
+        .tab { padding: 8px 20px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 500; color: var(--text-muted); background: transparent; border: none; cursor: pointer; transition: all 0.2s; }
+        .tab:hover { color: var(--text-dark); }
+        .tab.active { background: var(--primary); color: white; }
+
+        /* Section */
+        .section { background: var(--bg-white); border-radius: var(--radius-lg); border: 1px solid var(--border); padding: 24px; margin-bottom: 24px; }
+        .section-title { font-size: 18px; font-weight: 700; color: var(--text-dark); margin-bottom: 16px; }
+
+        /* Chapter List */
+        .chapter-list { display: flex; flex-direction: column; gap: 12px; }
+        .chapter-item { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+        .chapter-header { display: flex; align-items: center; padding: 14px 16px; background: var(--bg-warm); cursor: pointer; }
+        .chapter-header:hover { background: var(--bg); }
+        .chapter-number { width: 28px; height: 28px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; margin-right: 12px; flex-shrink: 0; }
+        .chapter-info { flex: 1; }
+        .chapter-name { font-size: 15px; font-weight: 600; color: var(--text-dark); }
+        .chapter-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+        .chapter-toggle { color: var(--text-muted); font-size: 18px; }
+        .chapter-lessons { display: none; }
+        .chapter-item.open .chapter-lessons { display: block; }
+        .chapter-item.open .chapter-toggle { transform: rotate(180deg); }
+        .lesson-item { display: flex; align-items: center; padding: 12px 16px; border-top: 1px solid var(--border-light); cursor: pointer; transition: background 0.2s; }
+        .lesson-item:hover { background: var(--bg); }
+        .lesson-item:last-child { border-bottom: none; }
+        .lesson-icon { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 12px; flex-shrink: 0; }
+        .lesson-icon.video { background: var(--primary-bg); color: var(--primary); }
+        .lesson-icon.test { background: var(--success-bg); color: var(--success); }
+        .lesson-icon.done { background: var(--success-bg); color: var(--success); }
+        .lesson-icon.lock { background: var(--bg); color: var(--text-muted); }
+        .lesson-info { flex: 1; }
+        .lesson-name { font-size: 14px; color: var(--text-dark); }
+        .lesson-duration { font-size: 12px; color: var(--text-muted); }
+        .lesson-status { font-size: 12px; padding: 4px 10px; border-radius: var(--radius-full); }
+        .lesson-status.done { background: var(--success-bg); color: var(--success); }
+        .lesson-status.lock { background: var(--bg); color: var(--text-muted); }
+
+        /* Teacher */
+        .teacher-card { display: flex; gap: 16px; padding: 20px; background: var(--bg); border-radius: var(--radius-lg); }
+        .teacher-avatar { width: 64px; height: 64px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--purple)); display: flex; align-items: center; justify-content: center; color: white; font-size: 24px; font-weight: 700; flex-shrink: 0; }
+        .teacher-info { flex: 1; }
+        .teacher-name { font-size: 16px; font-weight: 700; color: var(--text-dark); margin-bottom: 4px; }
+        .teacher-title { font-size: 13px; color: var(--text-muted); margin-bottom: 8px; }
+        .teacher-desc { font-size: 13px; color: var(--text-body); line-height: 1.6; }
+
+        /* Rating */
+        .rating-summary { display: flex; align-items: center; gap: 16px; padding: 20px; background: var(--bg); border-radius: var(--radius-lg); margin-bottom: 20px; }
+        .rating-score { text-align: center; }
+        .rating-value { font-size: 36px; font-weight: 700; color: var(--warning); }
+        .rating-stars { color: var(--warning); font-size: 16px; margin-bottom: 4px; }
+        .rating-count { font-size: 13px; color: var(--text-muted); }
+        .rating-bars { flex: 1; }
+        .rating-bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; font-size: 12px; }
+        .rating-bar-label { width: 40px; color: var(--text-muted); }
+        .rating-bar { flex: 1; height: 8px; background: #E2E8F0; border-radius: var(--radius-full); overflow: hidden; }
+        .rating-bar-fill { height: 100%; background: var(--warning); border-radius: var(--radius-full); }
+        .rating-bar-count { width: 30px; color: var(--text-muted); text-align: right; }
+
+        /* Review */
+        .review-list { display: flex; flex-direction: column; gap: 16px; }
+        .review-item { padding: 16px 0; border-bottom: 1px solid var(--border-light); }
+        .review-item:last-child { border-bottom: none; }
+        .review-header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+        .review-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--bg-warm); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; }
+        .review-user { font-size: 14px; font-weight: 600; color: var(--text-dark); }
+        .review-stars { color: var(--warning); font-size: 12px; margin-left: auto; }
+        .review-time { font-size: 12px; color: var(--text-muted); }
+        .review-content { font-size: 14px; color: var(--text-body); line-height: 1.6; }
+
+        /* Sticky Sidebar */
+        .sidebar-sticky { position: sticky; top: 88px; }
+
+        @media (max-width: 1024px) {
+            .course-container, .course-content { grid-template-columns: 1fr; }
+            .course-card { position: static; }
+        }
+        @media (max-width: 768px) {
+            .navbar-menu { display: none; }
+            .course-title { font-size: 24px; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="course-detail.html" class="navbar-brand">
+            <div class="navbar-brand-icon">📚</div>
+            <span>伴学网</span>
+        </a>
+        <div class="navbar-menu">
+            <a href="home.html" class="nav-link">学习首页</a>
+            <a href="practice.html" class="nav-link">题库</a>
+            <a href="course-detail.html" class="nav-link active">课程</a>
+            <a href="pet-center.html" class="nav-link">宠物</a>
+        </div>
+        <div class="navbar-actions">
+            <div class="user-avatar">林</div>
+        </div>
+    </nav>
+
+    <!-- Course Hero -->
+    <div class="course-hero">
+        <div class="course-container">
+            <div>
+                <div class="course-breadcrumb">
+                    <a href="student-home.html">首页</a> / <a href="course-detail.html">课程</a> / <a href="#">数学</a> / 二次函数专项突破
+                </div>
+                <h1 class="course-title">📐 二次函数专项突破</h1>
+                <p class="course-subtitle">从基础到进阶，系统掌握二次函数的所有考点，配套精选练习题</p>
+                <div class="course-meta">
+                    <span class="course-meta-item">👨‍🏫 张明远老师</span>
+                    <span class="course-meta-item">📚 12 章节 · 48 课时</span>
+                    <span class="course-meta-item">⏱️ 总时长 24小时</span>
+                    <span class="course-meta-item">👥 12,456 人学习</span>
+                </div>
+                <div class="course-tags">
+                    <span class="course-tag math">数学</span>
+                    <span class="course-tag level">进阶</span>
+                    <span class="course-tag popular">🔥 热门课程</span>
+                </div>
+            </div>
+
+            <div class="course-card">
+                <div class="course-card-thumb">📐</div>
+                <div class="course-card-body">
+                    <div class="course-price">
+                        <span class="course-price-value">¥299</span>
+                        <span class="course-price-original">¥599</span>
+                        <span class="course-price-tag">限时5折</span>
+                    </div>
+                    <div class="course-actions">
+                        <button class="btn btn-primary">立即购买</button>
+                        <button class="btn btn-warning">🍽️ 加入学习清单</button>
+                    </div>
+                    <div class="course-stats">
+                        <div class="course-stat">
+                            <div class="course-stat-value">4.9</div>
+                            <div class="course-stat-label">课程评分</div>
+                        </div>
+                        <div class="course-stat">
+                            <div class="course-stat-value">98%</div>
+                            <div class="course-stat-label">完成率</div>
+                        </div>
+                        <div class="course-stat">
+                            <div class="course-stat-value">1,234</div>
+                            <div class="course-stat-label">评价数</div>
+                        </div>
+                        <div class="course-stat">
+                            <div class="course-stat-value">VIP</div>
+                            <div class="course-stat-label">会员免费</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Course Content -->
+    <div class="course-content">
+        <div>
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab active">课程目录</button>
+                <button class="tab">课程介绍</button>
+                <button class="tab">评价 (1,234)</button>
+            </div>
+
+            <!-- Chapters -->
+            <div class="section">
+                <h2 class="section-title">📚 课程章节</h2>
+                <div class="chapter-list">
+                    <div class="chapter-item open">
+                        <div class="chapter-header">
+                            <div class="chapter-number">1</div>
+                            <div class="chapter-info">
+                                <div class="chapter-name">二次函数基础回顾</div>
+                                <div class="chapter-meta">4课时 · 约2小时</div>
+                            </div>
+                            <span class="chapter-toggle">▼</span>
+                        </div>
+                        <div class="chapter-lessons">
+                            <div class="lesson-item">
+                                <div class="lesson-icon done">✓</div>
+                                <div class="lesson-info">
+                                    <div class="lesson-name">二次函数的定义与基本形式</div>
+                                    <div class="lesson-duration">25:30</div>
+                                </div>
+                                <span class="lesson-status done">已完成</span>
+                            </div>
+                            <div class="lesson-item">
+                                <div class="lesson-icon video">▶</div>
+                                <div class="lesson-info">
+                                    <div class="lesson-name">二次函数图像的开口方向与顶点</div>
+                                    <div class="lesson-duration">32:15</div>
+                                </div>
+                                <span class="lesson-status done">已完成</span>
+                            </div>
+                            <div class="lesson-item">
+                                <div class="lesson-icon test">📝</div>
+                                <div class="lesson-info">
+                                    <div class="lesson-name">章节测试</div>
+                                    <div class="lesson-duration">10题</div>
+                                </div>
+                                <span class="lesson-status done">已完成</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="chapter-item">
+                        <div class="chapter-header">
+                            <div class="chapter-number">2</div>
+                            <div class="chapter-info">
+                                <div class="chapter-name">二次函数图像变换</div>
+                                <div class="chapter-meta">4课时 · 约2小时</div>
+                            </div>
+                            <span class="chapter-toggle">▼</span>
+                        </div>
+                        <div class="chapter-lessons">
+                            <div class="lesson-item">
+                                <div class="lesson-icon done">✓</div>
+                                <div class="lesson-info">
+                                    <div class="lesson-name">平移变换：左加右减</div>
+                                    <div class="lesson-duration">28:45</div>
+                                </div>
+                                <span class="lesson-status done">已完成</span>
+                            </div>
+                            <div class="lesson-item">
+                                <div class="lesson-icon video">▶</div>
+                                <div class="lesson-info">
+                                    <div class="lesson-name">伸缩变换与翻折变换</div>
+                                    <div class="lesson-duration">35:20</div>
+                                </div>
+                                <span class="lesson-status done">已完成</span>
+                            </div>
+                            <div class="lesson-item">
+                                <div class="lesson-icon test">📝</div>
+                                <div class="lesson-info">
+                                    <div class="lesson-name">章节测试</div>
+                                    <div class="lesson-duration">10题</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="chapter-item">
+                        <div class="chapter-header">
+                            <div class="chapter-number">3</div>
+                            <div class="chapter-info">
+                                <div class="chapter-name">二次函数与方程</div>
+                                <div class="chapter-meta">6课时 · 约3小时</div>
+                            </div>
+                            <span class="chapter-toggle">▼</span>
+                        </div>
+                        <div class="chapter-lessons">
+                            <div class="lesson-item">
+                                <div class="lesson-icon video">▶</div>
+                                <div class="lesson-info">
+                                    <div class="lesson-name">二次函数零点与韦达定理</div>
+                                    <div class="lesson-duration">40:00</div>
+                                </div>
+                            </div>
+                            <div class="lesson-item">
+                                <div class="lesson-icon lock">🔒</div>
+                                <div class="lesson-info">
+                                    <div class="lesson-name">二次不等式解法</div>
+                                    <div class="lesson-duration">38:15</div>
+                                </div>
+                                <span class="lesson-status lock">未解锁</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="chapter-item">
+                        <div class="chapter-header">
+                            <div class="chapter-number">4</div>
+                            <div class="chapter-info">
+                                <div class="chapter-name">二次函数实际应用</div>
+                                <div class="chapter-meta">5课时 · 约2.5小时</div>
+                            </div>
+                            <span class="chapter-toggle">▼</span>
+                        </div>
+                        <div class="chapter-lessons">
+                            <div class="lesson-item">
+                                <div class="lesson-icon lock">🔒</div>
+                                <div class="lesson-info">
+                                    <div class="lesson-name">抛物线运动模型</div>
+                                    <div class="lesson-duration">42:30</div>
+                                </div>
+                                <span class="lesson-status lock">未解锁</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Teacher -->
+            <div class="section">
+                <h2 class="section-title">👨‍🏫 授课老师</h2>
+                <div class="teacher-card">
+                    <div class="teacher-avatar">张</div>
+                    <div class="teacher-info">
+                        <div class="teacher-name">张明远</div>
+                        <div class="teacher-title">高级教师 · 教龄12年 · 毕业于清华大学数学系</div>
+                        <div class="teacher-desc">深耕中考数学教学12年，累计培养学员超过50,000人。擅长将复杂数学问题简单化，让学生在轻松愉快的氛围中掌握知识要点。所带班级中考数学平均分超过115分。</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reviews -->
+            <div class="section">
+                <h2 class="section-title">⭐ 学员评价</h2>
+                <div class="rating-summary">
+                    <div class="rating-score">
+                        <div class="rating-stars">★★★★★</div>
+                        <div class="rating-value">4.9</div>
+                        <div class="rating-count">1,234 条评价</div>
+                    </div>
+                    <div class="rating-bars">
+                        <div class="rating-bar-row">
+                            <span class="rating-bar-label">5星</span>
+                            <div class="rating-bar"><div class="rating-bar-fill" style="width: 85%;"></div></div>
+                            <span class="rating-bar-count">1,049</span>
+                        </div>
+                        <div class="rating-bar-row">
+                            <span class="rating-bar-label">4星</span>
+                            <div class="rating-bar"><div class="rating-bar-fill" style="width: 10%;"></div></div>
+                            <span class="rating-bar-count">123</span>
+                        </div>
+                        <div class="rating-bar-row">
+                            <span class="rating-bar-label">3星</span>
+                            <div class="rating-bar"><div class="rating-bar-fill" style="width: 3%;"></div></div>
+                            <span class="rating-bar-count">37</span>
+                        </div>
+                        <div class="rating-bar-row">
+                            <span class="rating-bar-label">2星</span>
+                            <div class="rating-bar"><div class="rating-bar-fill" style="width: 1%;"></div></div>
+                            <span class="rating-bar-count">12</span>
+                        </div>
+                        <div class="rating-bar-row">
+                            <span class="rating-bar-label">1星</span>
+                            <div class="rating-bar"><div class="rating-bar-fill" style="width: 1%;"></div></div>
+                            <span class="rating-bar-count">13</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="review-list">
+                    <div class="review-item">
+                        <div class="review-header">
+                            <div class="review-avatar" style="background:linear-gradient(135deg,#2563EB,#8B5CF6);">李</div>
+                            <div>
+                                <div class="review-user">李同学</div>
+                                <div class="review-time">2026年4月20日</div>
+                            </div>
+                            <div class="review-stars">★★★★★</div>
+                        </div>
+                        <div class="review-content">张老师讲得很清晰，二次函数一直是我的弱点，学完这个课程后感觉豁然开朗！特别是图像变换那部分，原来可以这么简单。</div>
+                    </div>
+                    <div class="review-item">
+                        <div class="review-header">
+                            <div class="review-avatar" style="background:linear-gradient(135deg,#10B981,#06B6D4);">王</div>
+                            <div>
+                                <div class="review-user">王同学</div>
+                                <div class="review-time">2026年4月15日</div>
+                            </div>
+                            <div class="review-stars">★★★★★</div>
+                        </div>
+                        <div class="review-content">课程内容很系统，从基础到难题都有覆盖。配套的练习题也很实用，中考二模数学考了118分，感谢张老师！</div>
+                    </div>
+                    <div class="review-item">
+                        <div class="review-header">
+                            <div class="review-avatar" style="background:linear-gradient(135deg,#F59E0B,#EF4444);">陈</div>
+                            <div>
+                                <div class="review-user">陈同学</div>
+                                <div class="review-time">2026年4月10日</div>
+                            </div>
+                            <div class="review-stars">★★★★☆</div>
+                        </div>
+                        <div class="review-content">课程很好，但希望可以多一些中考真题的讲解。总体来说非常满意！</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sticky Sidebar -->
+        <div class="sidebar-sticky">
+            <div class="section">
+                <h3 class="section-title">📖 课程简介</h3>
+                <p style="font-size:14px; color:var(--text-body); line-height:1.7;">
+                    本课程专为初三学生设计，系统讲解二次函数的所有考点，包括：<br><br>
+                    • 二次函数的定义与基本形式<br>
+                    • 二次函数图像的开口方向、顶点与对称轴<br>
+                    • 图像的平移、伸缩与翻折变换<br>
+                    • 二次函数与方程、不等式的关系<br>
+                    • 二次函数在实际问题中的应用<br><br>
+                    配套精选练习题和章节测试，帮助学生巩固知识、提升解题能力。
+                </p>
+            </div>
+
+            <div class="section">
+                <h3 class="section-title">🎯 你将收获</h3>
+                <div style="display:flex; flex-direction:column; gap:10px;">
+                    <div style="display:flex; align-items:flex-start; gap:10px;">
+                        <span style="color:var(--success);">✓</span>
+                        <span style="font-size:14px; color:var(--text-body);">掌握二次函数所有知识点</span>
+                    </div>
+                    <div style="display:flex; align-items:flex-start; gap:10px;">
+                        <span style="color:var(--success);">✓</span>
+                        <span style="font-size:14px; color:var(--text-body);">能够快速识别函数图像</span>
+                    </div>
+                    <div style="display:flex; align-items:flex-start; gap:10px;">
+                        <span style="color:var(--success);">✓</span>
+                        <span style="font-size:14px; color:var(--text-body);">熟练解决二次函数综合题</span>
+                    </div>
+                    <div style="display:flex; align-items:flex-start; gap:10px;">
+                        <span style="color:var(--success);">✓</span>
+                        <span style="font-size:14px; color:var(--text-body);">提升中考数学应试能力</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.querySelectorAll('.chapter-header').forEach(header => {
+            header.addEventListener('click', function() {
+                this.closest('.chapter-item').classList.toggle('open');
+            });
+        });
+
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>

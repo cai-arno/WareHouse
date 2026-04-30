@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>伴学网 - 家长端</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563EB;
+            --primary-dark: #1D4ED8;
+            --primary-bg: #EFF6FF;
+            --success: #10B981;
+            --success-bg: #DCFCE7;
+            --warning: #F59E0B;
+            --warning-bg: #FEF3C7;
+            --error: #EF4444;
+            --error-bg: #FEE2E2;
+            --purple: #8B5CF6;
+            --purple-bg: #F3E8FF;
+            --text-dark: rgba(0,0,0,0.95);
+            --text-body: rgba(0,0,0,0.85);
+            --text-muted: #64748B;
+            --text-placeholder: #94A3B8;
+            --border: rgba(0,0,0,0.1);
+            --border-light: rgba(0,0,0,0.05);
+            --bg: #F8FAFC;
+            --bg-white: #FFFFFF;
+            --bg-warm: #F6F5F4;
+            --font: 'Inter', system-ui, -apple-system, sans-serif;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.06);
+            --shadow-lg: 0 10px 15px rgba(0,0,0,0.1);
+            --shadow-blue: 0 4px 14px rgba(37,99,235,0.25);
+            --radius-sm: 4px;
+            --radius: 8px;
+            --radius-lg: 12px;
+            --radius-xl: 16px;
+            --radius-full: 9999px;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text-body);
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        /* ===== 导航栏 ===== */
+        .navbar {
+            height: 64px;
+            background: var(--bg-white);
+            border-bottom: 1px solid var(--border);
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .navbar-brand-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--success) 100%);
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+        }
+
+        .navbar-menu {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .nav-link {
+            color: var(--text-muted);
+            font-size: 15px;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: var(--radius);
+            text-decoration: none;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-link:hover {
+            color: var(--text-dark);
+            background: var(--bg-warm);
+        }
+
+        .nav-link.active {
+            color: var(--primary);
+            background: var(--primary-bg);
+        }
+
+        .navbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .navbar-icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius);
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            transition: all 0.2s;
+        }
+
+        .navbar-icon-btn:hover {
+            background: var(--bg-warm);
+            color: var(--text-dark);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--purple) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* ===== 页面容器 ===== */
+        .page-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        /* ===== 欢迎区域 ===== */
+        .welcome-section {
+            background: linear-gradient(135deg, var(--primary) 0%, #1D4ED8 100%);
+            border-radius: var(--radius-xl);
+            padding: 32px;
+            color: white;
+            margin-bottom: 24px;
+        }
+
+        .welcome-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 24px;
+        }
+
+        .welcome-left h1 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .welcome-left p {
+            font-size: 15px;
+            opacity: 0.9;
+        }
+
+        .student-card {
+            background: rgba(255,255,255,0.15);
+            border-radius: var(--radius-lg);
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .student-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+
+        .student-info h3 {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .student-info p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        /* ===== 概览卡片 ===== */
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 1024px) {
+            .overview-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .overview-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .overview-card {
+            background: var(--bg-white);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            padding: 20px;
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+        }
+
+        .overview-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .overview-icon.blue { background: var(--primary-bg); }
+        .overview-icon.green { background: var(--success-bg); }
+        .overview-icon.orange { background: var(--warning-bg); }
+        .overview-icon.red { background: var(--error-bg); }
+
+        .overview-info {
+            flex: 1;
+        }
+
+        .overview-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-dark);
+            line-height: 1.2;
+        }
+
+        .overview-label {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .overview-trend {
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .overview-trend.up { color: var(--success); }
+        .overview-trend.down { color: var(--error); }
+
+        /* ===== 学习报告 ===== */
+        .report-section {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 1024px) {
+            .report-section {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .report-card {
+            background: var(--bg-white);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .report-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .report-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .report-action {
+            font-size: 13px;
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .report-body {
+            padding: 20px;
+        }
+
+        /* 学习趋势图（简化） */
+        .chart-placeholder {
+            height: 200px;
+            background: var(--bg);
+            border-radius: var(--radius);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 16px;
+            gap: 8px;
+        }
+
+        .chart-bar-group {
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            height: 160px;
+        }
+
+        .chart-bar-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .chart-bar {
+            width: 100%;
+            background: linear-gradient(to top, var(--primary), var(--primary-light));
+            border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+            transition: height 0.3s;
+        }
+
+        .chart-bar-label {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* 学习统计 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .stat-item {
+            background: var(--bg);
+            border-radius: var(--radius);
+            padding: 16px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* ===== 科目表现 ===== */
+        .subject-section {
+            margin-bottom: 24px;
+        }
+
+        .subject-card {
+            background: var(--bg-white);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            padding: 20px;
+        }
+
+        .subject-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .subject-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .subject-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+
+        .subject-icon.math { background: #DBEAFE; }
+        .subject-icon.physics { background: #FEF3C7; }
+        .subject-icon.chemistry { background: #DCFCE7; }
+        .subject-icon.chinese { background: #FEE2E2; }
+        .subject-icon.english { background: #F3E8FF; }
+
+        .subject-info {
+            flex: 1;
+        }
+
+        .subject-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 4px;
+        }
+
+        .subject-bar {
+            height: 8px;
+            background: #E2E8F0;
+            border-radius: var(--radius-full);
+            overflow: hidden;
+        }
+
+        .subject-bar-fill {
+            height: 100%;
+            border-radius: var(--radius-full);
+        }
+
+        .subject-bar-fill.math { background: #3B82F6; }
+        .subject-bar-fill.physics { background: #F59E0B; }
+        .subject-bar-fill.chemistry { background: #10B981; }
+        .subject-bar-fill.chinese { background: #EF4444; }
+        .subject-bar-fill.english { background: #8B5CF6; }
+
+        .subject-score {
+            width: 60px;
+            text-align: right;
+        }
+
+        .subject-score-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .subject-score-label {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* ===== 最近活动 ===== */
+        .activity-section {
+            margin-bottom: 24px;
+        }
+
+        .activity-card {
+            background: var(--bg-white);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+        }
+
+        .activity-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .activity-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .activity-list {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .activity-icon.done { background: var(--success-bg); }
+        .activity-icon.test { background: var(--warning-bg); }
+        .activity-icon.practice { background: var(--primary-bg); }
+        .activity-icon.warning { background: var(--error-bg); }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-text {
+            font-size: 14px;
+            color: var(--text-dark);
+            margin-bottom: 4px;
+        }
+
+        .activity-text strong {
+            font-weight: 600;
+        }
+
+        .activity-time {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* ===== 待办提醒 ===== */
+        .todo-card {
+            background: var(--bg-white);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            padding: 20px;
+        }
+
+        .todo-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .todo-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .todo-badge {
+            background: var(--error);
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: var(--radius-full);
+        }
+
+        .todo-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .todo-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: var(--bg);
+            border-radius: var(--radius);
+        }
+
+        .todo-checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .todo-checkbox:hover {
+            border-color: var(--primary);
+        }
+
+        .todo-content {
+            flex: 1;
+        }
+
+        .todo-text {
+            font-size: 14px;
+            color: var(--text-dark);
+        }
+
+        .todo-deadline {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .todo-priority {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: var(--radius-sm);
+        }
+
+        .todo-priority.urgent {
+            background: var(--error-bg);
+            color: var(--error);
+        }
+
+        .todo-priority.normal {
+            background: var(--bg-warm);
+            color: var(--text-muted);
+        }
+
+        /* ===== 快捷操作 ===== */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .quick-action {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px;
+            background: var(--bg);
+            border-radius: var(--radius);
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+        }
+
+        .quick-action:hover {
+            background: var(--primary-bg);
+        }
+
+        .quick-action-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius);
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .quick-action-text {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+
+        /* ===== 移动端响应 ===== */
+        @media (max-width: 768px) {
+            .navbar-menu {
+                display: none;
+            }
+
+            .page-container {
+                padding: 16px;
+            }
+
+            .welcome-content {
+                flex-direction: column;
+            }
+
+            .student-card {
+                width: 100%;
+            }
+
+            .report-section {
+                grid-template-columns: 1fr;
+            }
+
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <a href="parent-home.html" class="navbar-brand">
+            <div class="navbar-brand-icon">📚</div>
+            <span>伴学网</span>
+        </a>
+
+        <div class="navbar-menu">
+            <a href="parent-home.html" class="nav-link active">🏠 学习概览</a>
+            <a href="report.html" class="nav-link">📄 学习报告</a>
+            <a href="profile.html" class="nav-link">⚙️ 设置</a>
+        </div>
+
+        <div class="navbar-actions">
+            <button class="navbar-icon-btn">🔔</button>
+            <div class="user-avatar">王</div>
+        </div>
+    </nav>
+
+    <!-- 页面内容 -->
+    <div class="page-container">
+        <!-- 欢迎区域 -->
+        <div class="welcome-section">
+            <div class="welcome-content">
+                <div class="welcome-left">
+                    <h1>王先生/女士，晚上好！👋</h1>
+                    <p>这里是您孩子的学习情况汇总，请查收。</p>
+                </div>
+                <div class="student-card">
+                    <div class="student-avatar">🧑‍🎓</div>
+                    <div class="student-info">
+                        <h3>林小明</h3>
+                        <p>初三(1)班 · 第23名/45人</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 概览卡片 -->
+        <div class="overview-grid">
+            <div class="overview-card">
+                <div class="overview-icon blue">📚</div>
+                <div class="overview-info">
+                    <div class="overview-label">本周做题</div>
+                    <div class="overview-value">86</div>
+                    <div class="overview-trend up">
+                        ↑ 12% vs 上周
+                    </div>
+                </div>
+            </div>
+
+            <div class="overview-card">
+                <div class="overview-icon green">⏰</div>
+                <div class="overview-info">
+                    <div class="overview-label">学习时长</div>
+                    <div class="overview-value">12.5h</div>
+                    <div class="overview-trend up">
+                        ↑ 8% vs 上周
+                    </div>
+                </div>
+            </div>
+
+            <div class="overview-card">
+                <div class="overview-icon orange">🎯</div>
+                <div class="overview-info">
+                    <div class="overview-label">正确率</div>
+                    <div class="overview-value">78%</div>
+                    <div class="overview-trend down">
+                        ↓ 3% vs 上周
+                    </div>
+                </div>
+            </div>
+
+            <div class="overview-card">
+                <div class="overview-icon red">🔥</div>
+                <div class="overview-info">
+                    <div class="overview-label">连续学习</div>
+                    <div class="overview-value">7天</div>
+                    <div class="overview-trend up">
+                        打破记录！
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 学习报告 + 待办 -->
+        <div class="report-section">
+            <!-- 学习趋势 -->
+            <div class="report-card">
+                <div class="report-header">
+                    <h2 class="report-title">📈 本周学习趋势</h2>
+                    <a href="#" class="report-action">查看详情 →</a>
+                </div>
+                <div class="report-body">
+                    <div class="chart-placeholder">
+                        <div class="chart-bar-group">
+                            <div class="chart-bar-item">
+                                <div class="chart-bar" style="height: 60%;"></div>
+                                <span class="chart-bar-label">周一</span>
+                            </div>
+                            <div class="chart-bar-item">
+                                <div class="chart-bar" style="height: 80%;"></div>
+                                <span class="chart-bar-label">周二</span>
+                            </div>
+                            <div class="chart-bar-item">
+                                <div class="chart-bar" style="height: 45%;"></div>
+                                <span class="chart-bar-label">周三</span>
+                            </div>
+                            <div class="chart-bar-item">
+                                <div class="chart-bar" style="height: 90%;"></div>
+                                <span class="chart-bar-label">周四</span>
+                            </div>
+                            <div class="chart-bar-item">
+                                <div class="chart-bar" style="height: 70%;"></div>
+                                <span class="chart-bar-label">周五</span>
+                            </div>
+                            <div class="chart-bar-item">
+                                <div class="chart-bar" style="height: 55%;"></div>
+                                <span class="chart-bar-label">周六</span>
+                            </div>
+                            <div class="chart-bar-item">
+                                <div class="chart-bar" style="height: 85%;"></div>
+                                <span class="chart-bar-label">周日</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stats-grid" style="margin-top: 16px;">
+                        <div class="stat-item">
+                            <div class="stat-value">78%</div>
+                            <div class="stat-label">本周正确率</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">86</div>
+                            <div class="stat-label">完成题目数</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 待办提醒 -->
+            <div class="todo-card">
+                <div class="todo-header">
+                    <h2 class="todo-title">
+                        ⏰ 待办提醒
+                        <span class="todo-badge">3</span>
+                    </h2>
+                </div>
+                <div class="todo-list">
+                    <div class="todo-item">
+                        <div class="todo-checkbox"></div>
+                        <div class="todo-content">
+                            <div class="todo-text">期中考试成绩确认</div>
+                            <div class="todo-deadline">截止：4月28日</div>
+                        </div>
+                        <span class="todo-priority urgent">紧急</span>
+                    </div>
+                    <div class="todo-item">
+                        <div class="todo-checkbox"></div>
+                        <div class="todo-content">
+                            <div class="todo-text">数学薄弱点复习</div>
+                            <div class="todo-deadline">建议本周完成</div>
+                        </div>
+                        <span class="todo-priority normal">常规</span>
+                    </div>
+                    <div class="todo-item">
+                        <div class="todo-checkbox"></div>
+                        <div class="todo-content">
+                            <div class="todo-text">安排家长会时间</div>
+                            <div class="todo-deadline">5月5日</div>
+                        </div>
+                        <span class="todo-priority normal">常规</span>
+                    </div>
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <h3 style="font-size: 14px; font-weight: 600; color: var(--text-dark); margin-bottom: 12px;">快捷操作</h3>
+                    <div class="quick-actions">
+                        <button class="quick-action">
+                            <div class="quick-action-icon">📞</div>
+                            <span class="quick-action-text">联系老师</span>
+                        </button>
+                        <button class="quick-action">
+                            <div class="quick-action-icon">💰</div>
+                            <span class="quick-action-text">购买课程</span>
+                        </button>
+                        <button class="quick-action">
+                            <div class="quick-action-icon">📊</div>
+                            <span class="quick-action-text">查看报告</span>
+                        </button>
+                        <button class="quick-action">
+                            <div class="quick-action-icon">⚙️</div>
+                            <span class="quick-action-text">学习设置</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 科目表现 -->
+        <div class="subject-section">
+            <div class="subject-card">
+                <div class="report-header">
+                    <h2 class="report-title">📚 各科目表现</h2>
+                    <a href="#" class="report-action">查看详情 →</a>
+                </div>
+                <div class="subject-list" style="padding: 0 20px 20px;">
+                    <div class="subject-item">
+                        <div class="subject-icon math">📐</div>
+                        <div class="subject-info">
+                            <div class="subject-name">数学</div>
+                            <div class="subject-bar">
+                                <div class="subject-bar-fill math" style="width: 75%;"></div>
+                            </div>
+                        </div>
+                        <div class="subject-score">
+                            <div class="subject-score-value">85</div>
+                            <div class="subject-score-label">分</div>
+                        </div>
+                    </div>
+                    <div class="subject-item">
+                        <div class="subject-icon physics">⚡</div>
+                        <div class="subject-info">
+                            <div class="subject-name">物理</div>
+                            <div class="subject-bar">
+                                <div class="subject-bar-fill physics" style="width: 82%;"></div>
+                            </div>
+                        </div>
+                        <div class="subject-score">
+                            <div class="subject-score-value">88</div>
+                            <div class="subject-score-label">分</div>
+                        </div>
+                    </div>
+                    <div class="subject-item">
+                        <div class="subject-icon chemistry">🧪</div>
+                        <div class="subject-info">
+                            <div class="subject-name">化学</div>
+                            <div class="subject-bar">
+                                <div class="subject-bar-fill chemistry" style="width: 78%;"></div>
+                            </div>
+                        </div>
+                        <div class="subject-score">
+                            <div class="subject-score-value">82</div>
+                            <div class="subject-score-label">分</div>
+                        </div>
+                    </div>
+                    <div class="subject-item">
+                        <div class="subject-icon chinese">📝</div>
+                        <div class="subject-info">
+                            <div class="subject-name">语文</div>
+                            <div class="subject-bar">
+                                <div class="subject-bar-fill chinese" style="width: 68%;"></div>
+                            </div>
+                        </div>
+                        <div class="subject-score">
+                            <div class="subject-score-value">76</div>
+                            <div class="subject-score-label">分</div>
+                        </div>
+                    </div>
+                    <div class="subject-item">
+                        <div class="subject-icon english">🔤</div>
+                        <div class="subject-info">
+                            <div class="subject-name">英语</div>
+                            <div class="subject-bar">
+                                <div class="subject-bar-fill english" style="width: 72%;"></div>
+                            </div>
+                        </div>
+                        <div class="subject-score">
+                            <div class="subject-score-value">78</div>
+                            <div class="subject-score-label">分</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 最近活动 -->
+        <div class="activity-section">
+            <div class="activity-card">
+                <div class="activity-header">
+                    <h2 class="activity-title">📋 最近学习活动</h2>
+                    <a href="#" class="report-action">查看全部 →</a>
+                </div>
+                <div class="activity-list">
+                    <div class="activity-item">
+                        <div class="activity-icon done">✓</div>
+                        <div class="activity-content">
+                            <div class="activity-text">
+                                完成了 <strong>二次函数专项练习</strong>，正确率 80%
+                            </div>
+                            <div class="activity-time">今天 14:30</div>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon practice">📖</div>
+                        <div class="activity-content">
+                            <div class="activity-text">
+                                开始学习 <strong>物理力学基础</strong>
+                            </div>
+                            <div class="activity-time">今天 10:15</div>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon test">📝</div>
+                        <div class="activity-content">
+                            <div class="activity-text">
+                                完成 <strong>化学第一章测试</strong>，得分 85
+                            </div>
+                            <div class="activity-time">昨天 16:45</div>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon warning">⭐</div>
+                        <div class="activity-content">
+                            <div class="activity-text">
+                                宠物 <strong>学渣鼠</strong> 升级到 Lv.15
+                            </div>
+                            <div class="activity-time">昨天 15:20</div>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon done">✓</div>
+                        <div class="activity-content">
+                            <div class="activity-text">
+                                连续学习打卡 <strong>7天</strong>，获得成就「七连胜」
+                            </div>
+                            <div class="activity-time">昨天 12:00</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

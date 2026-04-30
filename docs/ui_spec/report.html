@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>伴学网 - 学习报告</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #2563EB; --primary-dark: #1D4ED8; --primary-bg: #EFF6FF; --primary-light: #60A5FA;
+            --success: #10B981; --success-bg: #DCFCE7;
+            --warning: #F59E0B; --warning-bg: #FEF3C7;
+            --error: #EF4444; --error-bg: #FEE2E2;
+            --purple: #8B5CF6; --purple-bg: #F3E8FF;
+            --cyan: #06B6D4; --cyan-bg: #CFFAFE;
+            --text-dark: rgba(0,0,0,0.95); --text-body: rgba(0,0,0,0.85);
+            --text-muted: #64748B; --text-placeholder: #94A3B8;
+            --border: rgba(0,0,0,0.1); --border-light: rgba(0,0,0,0.05);
+            --bg: #F8FAFC; --bg-white: #FFFFFF; --bg-warm: #F6F5F4;
+            --font: 'Inter', system-ui, -apple-system, sans-serif;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.06);
+            --shadow-lg: 0 10px 15px rgba(0,0,0,0.1);
+            --shadow-blue: 0 4px 14px rgba(37,99,235,0.25);
+            --radius-sm: 4px; --radius: 8px; --radius-lg: 12px; --radius-xl: 16px; --radius-full: 9999px;
+        }
+        body { font-family: var(--font); background: var(--bg); color: var(--text-body); line-height: 1.5; }
+
+        /* Navbar */
+        .navbar { height: 64px; background: var(--bg-white); border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+        .navbar-brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; color: var(--primary); text-decoration: none; }
+        .navbar-brand-icon { width: 36px; height: 36px; background: linear-gradient(135deg, var(--primary), var(--success)); border-radius: var(--radius); display: flex; align-items: center; justify-content: center; color: white; font-size: 20px; }
+        .navbar-menu { display: flex; align-items: center; gap: 4px; }
+        .nav-link { color: var(--text-muted); font-size: 15px; font-weight: 500; padding: 8px 16px; border-radius: var(--radius); text-decoration: none; transition: all 0.2s; }
+        .nav-link:hover { color: var(--text-dark); background: var(--bg-warm); }
+        .nav-link.active { color: var(--primary); background: var(--primary-bg); }
+        .navbar-actions { display: flex; align-items: center; gap: 12px; }
+        .user-avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--purple)); display: flex; align-items: center; justify-content: center; color: white; font-size: 16px; font-weight: 600; cursor: pointer; }
+
+        .page-container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+
+        /* Header */
+        .report-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 16px; }
+        .report-title-group h1 { font-size: 24px; font-weight: 700; color: var(--text-dark); margin-bottom: 4px; }
+        .report-title-group p { font-size: 14px; color: var(--text-muted); }
+        .report-actions { display: flex; gap: 10px; }
+        .btn { padding: 8px 16px; border-radius: var(--radius); font-size: 14px; font-weight: 600; border: none; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 6px; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); box-shadow: var(--shadow-blue); }
+        .btn-secondary { background: var(--bg-white); color: var(--text-dark); border: 1px solid var(--border); }
+        .btn-secondary:hover { background: var(--bg-warm); }
+
+        /* Period Tabs */
+        .period-tabs { display: flex; gap: 8px; background: var(--bg-white); border: 1px solid var(--border); border-radius: var(--radius); padding: 4px; width: fit-content; margin-bottom: 24px; }
+        .period-tab { padding: 6px 16px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; color: var(--text-muted); background: transparent; border: none; cursor: pointer; transition: all 0.2s; }
+        .period-tab:hover { color: var(--text-dark); }
+        .period-tab.active { background: var(--primary); color: white; }
+
+        /* Overview Cards */
+        .overview-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+        .overview-card { background: var(--bg-white); border-radius: var(--radius-lg); border: 1px solid var(--border); padding: 20px; display: flex; align-items: flex-start; gap: 16px; }
+        .overview-icon { width: 48px; height: 48px; border-radius: var(--radius); display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+        .overview-icon.blue { background: var(--primary-bg); }
+        .overview-icon.green { background: var(--success-bg); }
+        .overview-icon.orange { background: var(--warning-bg); }
+        .overview-icon.purple { background: var(--purple-bg); }
+        .overview-info { flex: 1; }
+        .overview-value { font-size: 28px; font-weight: 700; color: var(--text-dark); line-height: 1.2; }
+        .overview-label { font-size: 13px; color: var(--text-muted); margin-bottom: 6px; }
+        .overview-trend { display: flex; align-items: center; gap: 4px; font-size: 12px; }
+        .overview-trend.up { color: var(--success); }
+        .overview-trend.down { color: var(--error); }
+
+        /* Charts Row */
+        .charts-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 24px; }
+
+        /* Card */
+        .card { background: var(--bg-white); border-radius: var(--radius-lg); border: 1px solid var(--border); overflow: hidden; }
+        .card-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--border-light); }
+        .card-title { font-size: 15px; font-weight: 700; color: var(--text-dark); display: flex; align-items: center; gap: 8px; }
+        .card-body { padding: 20px; }
+
+        /* Chart Area */
+        .chart-area { height: 220px; display: flex; flex-direction: column; }
+        .chart-bars { flex: 1; display: flex; align-items: flex-end; gap: 12px; padding: 0 8px; }
+        .chart-bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; height: 100%; }
+        .chart-bar-wrap { width: 100%; flex: 1; display: flex; align-items: flex-end; }
+        .chart-bar { width: 100%; border-radius: var(--radius-sm) var(--radius-sm) 0 0; transition: height 0.3s; }
+        .chart-bar.primary { background: linear-gradient(to top, var(--primary), var(--primary-light)); }
+        .chart-bar.success { background: linear-gradient(to top, var(--success), #34D399); }
+        .chart-bar.warning { background: linear-gradient(to top, var(--warning), #FBBF24); }
+        .chart-bar.purple { background: linear-gradient(to top, var(--purple), #A78BFA); }
+        .chart-label { font-size: 11px; color: var(--text-muted); }
+
+        /* Radar Chart Placeholder */
+        .radar-chart { width: 180px; height: 180px; margin: 0 auto 20px; position: relative; }
+        .radar-circle { position: absolute; border: 2px dashed var(--border); border-radius: 50%; }
+        .radar-circle:nth-child(1) { top: 50%; left: 50%; transform: translate(-50%, -50%); width: 40px; height: 40px; }
+        .radar-circle:nth-child(2) { top: 50%; left: 50%; transform: translate(-50%, -50%); width: 80px; height: 80px; }
+        .radar-circle:nth-child(3) { top: 50%; left: 50%; transform: translate(-50%, -50%); width: 120px; height: 120px; }
+        .radar-circle:nth-child(4) { top: 50%; left: 50%; transform: translate(-50%, -50%); width: 160px; height: 160px; }
+        .radar-area { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 140px; height: 100px; background: rgba(37,99,235,0.2); clip-path: polygon(50% 0%, 100% 40%, 80% 100%, 20% 100%, 0% 40%); }
+        .radar-point { position: absolute; width: 8px; height: 8px; background: var(--primary); border-radius: 50%; border: 2px solid white; box-shadow: var(--shadow-sm); }
+        .radar-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .radar-legend-item { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+        .radar-legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+        /* Subject Performance */
+        .subject-list { display: flex; flex-direction: column; gap: 16px; }
+        .subject-item { display: flex; align-items: center; gap: 16px; }
+        .subject-icon { width: 40px; height: 40px; border-radius: var(--radius); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+        .subject-icon.math { background: #DBEAFE; }
+        .subject-icon.physics { background: #FEF3C7; }
+        .subject-icon.chemistry { background: #D1FAE5; }
+        .subject-icon.chinese { background: #FEE2E2; }
+        .subject-icon.english { background: #F3E8FF; }
+        .subject-info { flex: 1; min-width: 0; }
+        .subject-name { font-size: 14px; font-weight: 600; color: var(--text-dark); margin-bottom: 6px; }
+        .subject-bar { height: 8px; background: #E2E8F0; border-radius: var(--radius-full); overflow: hidden; }
+        .subject-bar-fill { height: 100%; border-radius: var(--radius-full); }
+        .subject-bar-fill.math { background: #3B82F6; }
+        .subject-bar-fill.physics { background: #F59E0B; }
+        .subject-bar-fill.chemistry { background: #10B981; }
+        .subject-bar-fill.chinese { background: #EF4444; }
+        .subject-bar-fill.english { background: #8B5CF6; }
+        .subject-score { width: 70px; text-align: right; }
+        .subject-score-value { font-size: 18px; font-weight: 700; color: var(--text-dark); }
+        .subject-score-label { font-size: 11px; color: var(--text-muted); }
+        .subject-change { width: 70px; text-align: right; font-size: 12px; }
+        .subject-change.up { color: var(--success); }
+        .subject-change.down { color: var(--error); }
+
+        /* Knowledge Points */
+        .knowledge-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .knowledge-item { display: flex; align-items: center; gap: 10px; padding: 12px; background: var(--bg); border-radius: var(--radius); }
+        .knowledge-icon { width: 32px; height: 32px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+        .knowledge-icon.master { background: var(--success-bg); }
+        .knowledge-icon.learning { background: var(--warning-bg); }
+        .knowledge-icon.weak { background: var(--error-bg); }
+        .knowledge-info { flex: 1; min-width: 0; }
+        .knowledge-name { font-size: 13px; font-weight: 600; color: var(--text-dark); }
+        .knowledge-meta { font-size: 11px; color: var(--text-muted); }
+        .knowledge-rate { font-size: 14px; font-weight: 700; }
+
+        /* Timeline */
+        .timeline { display: flex; flex-direction: column; }
+        .timeline-item { display: flex; gap: 12px; padding: 12px 0; position: relative; }
+        .timeline-item::before { content: ''; position: absolute; left: 11px; top: 36px; bottom: -12px; width: 2px; background: var(--border); }
+        .timeline-item:last-child::before { display: none; }
+        .timeline-dot { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; z-index: 1; }
+        .timeline-dot.done { background: var(--success); color: white; }
+        .timeline-dot.test { background: var(--primary); color: white; }
+        .timeline-dot.warning { background: var(--warning); color: white; }
+        .timeline-dot.practice { background: var(--purple); color: white; }
+        .timeline-content { flex: 1; }
+        .timeline-title { font-size: 14px; font-weight: 600; color: var(--text-dark); margin-bottom: 2px; }
+        .timeline-desc { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+        .timeline-time { font-size: 11px; color: var(--text-placeholder); }
+
+        /* Weak Points */
+        .weak-card { background: var(--error-bg); border: 1px solid var(--error); border-radius: var(--radius-lg); padding: 16px; }
+        .weak-header { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+        .weak-icon { font-size: 18px; }
+        .weak-title { font-size: 14px; font-weight: 700; color: var(--error); }
+        .weak-list { display: flex; flex-direction: column; gap: 8px; }
+        .weak-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; background: white; border-radius: var(--radius); }
+        .weak-name { font-size: 13px; color: var(--text-dark); }
+        .weak-action { font-size: 12px; color: var(--primary); text-decoration: none; }
+        .weak-action:hover { text-decoration: underline; }
+
+        /* Suggestions */
+        .suggestion-list { display: flex; flex-direction: column; gap: 12px; }
+        .suggestion-item { display: flex; align-items: flex-start; gap: 12px; padding: 14px; background: var(--bg); border-radius: var(--radius); }
+        .suggestion-icon { width: 36px; height: 36px; border-radius: var(--radius); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+        .suggestion-icon.blue { background: var(--primary-bg); }
+        .suggestion-icon.green { background: var(--success-bg); }
+        .suggestion-icon.orange { background: var(--warning-bg); }
+        .suggestion-content { flex: 1; }
+        .suggestion-title { font-size: 14px; font-weight: 600; color: var(--text-dark); margin-bottom: 4px; }
+        .suggestion-desc { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+        .suggestion-action { padding: 6px 12px; background: var(--primary); color: white; border: none; border-radius: var(--radius-sm); font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+        .suggestion-action:hover { background: var(--primary-dark); }
+
+        /* Pagination / More */
+        .section-footer { text-align: center; padding-top: 16px; border-top: 1px solid var(--border-light); margin-top: 16px; }
+        .section-footer a { font-size: 13px; color: var(--primary); text-decoration: none; }
+        .section-footer a:hover { text-decoration: underline; }
+
+        @media (max-width: 1024px) {
+            .overview-grid { grid-template-columns: repeat(2, 1fr); }
+            .charts-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 768px) {
+            .navbar-menu { display: none; }
+            .overview-grid { grid-template-columns: 1fr; }
+            .knowledge-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="parent-home.html" class="navbar-brand">
+            <div class="navbar-brand-icon">📚</div>
+            <span>伴学网</span>
+        </a>
+        <div class="navbar-menu">
+            <a href="home.html" class="nav-link">学习首页</a>
+            <a href="practice.html" class="nav-link">题库</a>
+            <a href="report.html" class="nav-link">课程</a>
+            <a href="report.html" class="nav-link active">📊 报告</a>
+        </div>
+        <div class="navbar-actions">
+            <div class="user-avatar">林</div>
+        </div>
+    </nav>
+
+    <div class="page-container">
+        <!-- Header -->
+        <div class="report-header">
+            <div class="report-title-group">
+                <h1>📊 学习报告</h1>
+                <p>林小明 · 初三(1)班 · 报告周期：2026年4月21日 - 4月27日</p>
+            </div>
+            <div class="report-actions">
+                <button class="btn btn-secondary">📤 导出PDF</button>
+                <button class="btn btn-primary">📤 分享报告</button>
+            </div>
+        </div>
+
+        <!-- Period Tabs -->
+        <div class="period-tabs">
+            <button class="period-tab">本周</button>
+            <button class="period-tab active">本月</button>
+            <button class="period-tab">本学期</button>
+            <button class="period-tab">自定义</button>
+        </div>
+
+        <!-- Overview Cards -->
+        <div class="overview-grid">
+            <div class="overview-card">
+                <div class="overview-icon blue">📚</div>
+                <div class="overview-info">
+                    <div class="overview-label">学习时长</div>
+                    <div class="overview-value">12.5h</div>
+                    <div class="overview-trend up">↑ 8.3% vs 上期</div>
+                </div>
+            </div>
+            <div class="overview-card">
+                <div class="overview-icon green">✅</div>
+                <div class="overview-info">
+                    <div class="overview-label">完成题目</div>
+                    <div class="overview-value">156</div>
+                    <div class="overview-trend up">↑ 23 vs 上期</div>
+                </div>
+            </div>
+            <div class="overview-card">
+                <div class="overview-icon orange">🎯</div>
+                <div class="overview-info">
+                    <div class="overview-label">平均正确率</div>
+                    <div class="overview-value">78%</div>
+                    <div class="overview-trend down">↓ 2.1% vs 上期</div>
+                </div>
+            </div>
+            <div class="overview-card">
+                <div class="overview-icon purple">🔥</div>
+                <div class="overview-info">
+                    <div class="overview-label">连续学习</div>
+                    <div class="overview-value">7天</div>
+                    <div class="overview-trend up">🏆 打破记录！</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="charts-grid">
+            <!-- Weekly Trend -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">📈 学习趋势</h2>
+                    <select style="padding:4px 8px; border:1px solid var(--border); border-radius:var(--radius-sm); font-size:12px;">
+                        <option>按学习时长</option>
+                        <option>按做题数</option>
+                        <option>按正确率</option>
+                    </select>
+                </div>
+                <div class="card-body">
+                    <div class="chart-area">
+                        <div class="chart-bars">
+                            <div class="chart-bar-col">
+                                <div class="chart-bar-wrap"><div class="chart-bar primary" style="height: 60%;"></div></div>
+                                <span class="chart-label">周一</span>
+                            </div>
+                            <div class="chart-bar-col">
+                                <div class="chart-bar-wrap"><div class="chart-bar primary" style="height: 80%;"></div></div>
+                                <span class="chart-label">周二</span>
+                            </div>
+                            <div class="chart-bar-col">
+                                <div class="chart-bar-wrap"><div class="chart-bar primary" style="height: 45%;"></div></div>
+                                <span class="chart-label">周三</span>
+                            </div>
+                            <div class="chart-bar-col">
+                                <div class="chart-bar-wrap"><div class="chart-bar success" style="height: 95%;"></div></div>
+                                <span class="chart-label">周四</span>
+                            </div>
+                            <div class="chart-bar-col">
+                                <div class="chart-bar-wrap"><div class="chart-bar primary" style="height: 70%;"></div></div>
+                                <span class="chart-label">周五</span>
+                            </div>
+                            <div class="chart-bar-col">
+                                <div class="chart-bar-wrap"><div class="chart-bar warning" style="height: 55%;"></div></div>
+                                <span class="chart-label">周六</span>
+                            </div>
+                            <div class="chart-bar-col">
+                                <div class="chart-bar-wrap"><div class="chart-bar success" style="height: 88%;"></div></div>
+                                <span class="chart-label">周日</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ability Radar -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">🧠 能力雷达</h2>
+                </div>
+                <div class="card-body">
+                    <div class="radar-chart">
+                        <div class="radar-circle"></div>
+                        <div class="radar-circle"></div>
+                        <div class="radar-circle"></div>
+                        <div class="radar-circle"></div>
+                        <div class="radar-area"></div>
+                        <div class="radar-point" style="top: 10%; left: 50%; transform: translate(-50%, -50%);"></div>
+                        <div class="radar-point" style="top: 25%; left: 85%; transform: translate(-50%, -50%);"></div>
+                        <div class="radar-point" style="top: 65%; left: 80%; transform: translate(-50%, -50%);"></div>
+                        <div class="radar-point" style="top: 75%; left: 25%; transform: translate(-50%, -50%);"></div>
+                        <div class="radar-point" style="top: 30%; left: 20%; transform: translate(-50%, -50%);"></div>
+                    </div>
+                    <div class="radar-legend">
+                        <div class="radar-legend-item">
+                            <div class="radar-legend-dot" style="background: var(--primary);"></div>
+                            <span>记忆力 85%</span>
+                        </div>
+                        <div class="radar-legend-item">
+                            <div class="radar-legend-dot" style="background: var(--success);"></div>
+                            <span>专注度 92%</span>
+                        </div>
+                        <div class="radar-legend-item">
+                            <div class="radar-legend-dot" style="background: var(--warning);"></div>
+                            <span>逻辑力 78%</span>
+                        </div>
+                        <div class="radar-legend-item">
+                            <div class="radar-legend-dot" style="background: var(--purple);"></div>
+                            <span>计算力 82%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Subject Performance -->
+        <div class="card" style="margin-bottom: 24px;">
+            <div class="card-header">
+                <h2 class="card-title">📚 各科目表现</h2>
+                <a href="course-detail.html" class="section-footer" style="border:none; padding:0; margin:0;">查看详情 →</a>
+            </div>
+            <div class="card-body">
+                <div class="subject-list">
+                    <div class="subject-item">
+                        <div class="subject-icon math">📐</div>
+                        <div class="subject-info">
+                            <div class="subject-name">数学</div>
+                            <div class="subject-bar"><div class="subject-bar-fill math" style="width: 85%;"></div></div>
+                        </div>
+                        <div class="subject-score">
+                            <div class="subject-score-value">85</div>
+                            <div class="subject-score-label">分</div>
+                        </div>
+                        <div class="subject-change up">↑ 3</div>
+                    </div>
+                    <div class="subject-item">
+                        <div class="subject-icon physics">⚡</div>
+                        <div class="subject-info">
+                            <div class="subject-name">物理</div>
+                            <div class="subject-bar"><div class="subject-bar-fill physics" style="width: 82%;"></div></div>
+                        </div>
+                        <div class="subject-score">
+                            <div class="subject-score-value">88</div>
+                            <div class="subject-score-label">分</div>
+                        </div>
+                        <div class="subject-change up">↑ 5</div>
+                    </div>
+                    <div class="subject-item">
+                        <div class="subject-icon chemistry">🧪</div>
+                        <div class="subject-info">
+                            <div class="subject-name">化学</div>
+                            <div class="subject-bar"><div class="subject-bar-fill chemistry" style="width: 78%;"></div></div>
+                        </div>
+                        <div class="subject-score">
+                            <div class="subject-score-value">82</div>
+                            <div class="subject-score-label">分</div>
+                        </div>
+                        <div class="subject-change down">↓ 2</div>
+                    </div>
+                    <div class="subject-item">
+                        <div class="subject-icon chinese">📝</div>
+                        <div class="subject-info">
+                            <div class="subject-name">语文</div>
+                            <div class="subject-bar"><div class="subject-bar-fill chinese" style="width: 68%;"></div></div>
+                        </div>
+                        <div class="subject-score">
+                            <div class="subject-score-value">76</div>
+                            <div class="subject-score-label">分</div>
+                        </div>
+                        <div class="subject-change down">↓ 1</div>
+                    </div>
+                    <div class="subject-item">
+                        <div class="subject-icon english">🔤</div>
+                        <div class="subject-info">
+                            <div class="subject-name">英语</div>
+                            <div class="subject-bar"><div class="subject-bar-fill english" style="width: 72%;"></div></div>
+                        </div>
+                        <div class="subject-score">
+                            <div class="subject-score-value">78</div>
+                            <div class="subject-score-label">分</div>
+                        </div>
+                        <div class="subject-change up">↑ 4</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Weak Points & Suggestions -->
+        <div class="charts-grid" style="grid-template-columns: 1fr 1.5fr;">
+            <!-- Weak Points -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">⚠️ 薄弱知识点</h2>
+                </div>
+                <div class="card-body">
+                    <div class="weak-card">
+                        <div class="weak-header">
+                            <span class="weak-icon">🔴</span>
+                            <span class="weak-title">需要加强</span>
+                        </div>
+                        <div class="weak-list">
+                            <div class="weak-item">
+                                <span class="weak-name">二次函数图像变换</span>
+                                <a href="#" class="weak-action">去练习 →</a>
+                            </div>
+                            <div class="weak-item">
+                                <span class="weak-name">氧化还原反应配平</span>
+                                <a href="#" class="weak-action">去练习 →</a>
+                            </div>
+                            <div class="weak-item">
+                                <span class="weak-name">文言文阅读理解</span>
+                                <a href="#" class="weak-action">去练习 →</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 16px;">
+                        <h4 style="font-size: 13px; font-weight: 600; color: var(--text-dark); margin-bottom: 12px;">📊 知识点掌握</h4>
+                        <div class="knowledge-grid">
+                            <div class="knowledge-item">
+                                <div class="knowledge-icon master">✓</div>
+                                <div class="knowledge-info">
+                                    <div class="knowledge-name">一元二次方程</div>
+                                    <div class="knowledge-meta">掌握度 95%</div>
+                                </div>
+                                <div class="knowledge-rate" style="color: var(--success);">95%</div>
+                            </div>
+                            <div class="knowledge-item">
+                                <div class="knowledge-icon learning">📖</div>
+                                <div class="knowledge-info">
+                                    <div class="knowledge-name">三角函数</div>
+                                    <div class="knowledge-meta">掌握度 68%</div>
+                                </div>
+                                <div class="knowledge-rate" style="color: var(--warning);">68%</div>
+                            </div>
+                            <div class="knowledge-item">
+                                <div class="knowledge-icon weak">!</div>
+                                <div class="knowledge-info">
+                                    <div class="knowledge-name">平面向量</div>
+                                    <div class="knowledge-meta">掌握度 45%</div>
+                                </div>
+                                <div class="knowledge-rate" style="color: var(--error);">45%</div>
+                            </div>
+                            <div class="knowledge-item">
+                                <div class="knowledge-icon learning">📖</div>
+                                <div class="knowledge-info">
+                                    <div class="knowledge-name">化学方程式</div>
+                                    <div class="knowledge-meta">掌握度 72%</div>
+                                </div>
+                                <div class="knowledge-rate" style="color: var(--warning);">72%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Suggestions -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">💡 学习建议</h2>
+                </div>
+                <div class="card-body">
+                    <div class="suggestion-list">
+                        <div class="suggestion-item">
+                            <div class="suggestion-icon blue">📐</div>
+                            <div class="suggestion-content">
+                                <div class="suggestion-title">加强二次函数练习</div>
+                                <div class="suggestion-desc">本周在二次函数图像变换题型上正确率偏低，建议每天完成10道相关练习，坚持一周。</div>
+                            </div>
+                            <button class="suggestion-action">去学习</button>
+                        </div>
+                        <div class="suggestion-item">
+                            <div class="suggestion-icon green">🧪</div>
+                            <div class="suggestion-content">
+                                <div class="suggestion-title">巩固化学基础概念</div>
+                                <div class="suggestion-desc">氧化还原反应是化学难点，建议先复习化合价口诀，再做配平练习。</div>
+                            </div>
+                            <button class="suggestion-action">去学习</button>
+                        </div>
+                        <div class="suggestion-item">
+                            <div class="suggestion-icon orange">📝</div>
+                            <div class="suggestion-content">
+                                <div class="suggestion-title">提升语文阅读能力</div>
+                                <div class="suggestion-desc">文言文阅读失分较多，建议每天朗读一篇古文，积累实词虚词用法。</div>
+                            </div>
+                            <button class="suggestion-action">去学习</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="card" style="margin-top: 24px;">
+            <div class="card-header">
+                <h2 class="card-title">🕐 学习足迹</h2>
+                <a href="practice.html" style="font-size:13px; color:var(--primary); text-decoration:none;">查看全部 →</a>
+            </div>
+            <div class="card-body">
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-dot practice">▶</div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">完成二次函数专项练习</div>
+                            <div class="timeline-desc">正确率 80%，用时 25分钟，获得 50 经验值</div>
+                            <div class="timeline-time">今天 14:30</div>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot test">📝</div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">完成化学第一章测试</div>
+                            <div class="timeline-desc">得分 85，击败 78% 的同学</div>
+                            <div class="timeline-time">昨天 16:45</div>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot warning">⭐</div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">宠物「学渣鼠」升级到 Lv.15</div>
+                            <div class="timeline-desc">解锁新技能「学业加成」</div>
+                            <div class="timeline-time">昨天 15:20</div>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot done">✓</div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">完成连续学习打卡 7 天</div>
+                            <div class="timeline-desc">获得成就「七连胜」</div>
+                            <div class="timeline-time">昨天 12:00</div>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot practice">▶</div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">观看「物理力学基础」课程</div>
+                            <div class="timeline-desc">学习时长 45分钟，完成课后练习</div>
+                            <div class="timeline-time">4月25日 10:15</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

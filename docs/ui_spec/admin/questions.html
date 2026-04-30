@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>伴学网 - 题库管理</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #2563EB; --primary-dark: #1D4ED8; --primary-bg: #EFF6FF;
+            --success: #10B981; --success-bg: #DCFCE7;
+            --warning: #F59E0B; --warning-bg: #FEF3C7;
+            --error: #EF4444; --error-bg: #FEE2E2;
+            --purple: #8B5CF6; --purple-bg: #F3E8FF;
+            --cyan: #06B6D4; --cyan-bg: #CFFAFE;
+            --text-dark: rgba(0,0,0,0.95); --text-body: rgba(0,0,0,0.85);
+            --text-muted: #64748B;
+            --border: rgba(0,0,0,0.08); --border-light: rgba(0,0,0,0.04);
+            --bg: #F1F5F9; --bg-white: #FFFFFF; --bg-warm: #F8FAFC;
+            --font: 'Inter', system-ui, -apple-system, sans-serif;
+            --radius-sm: 4px; --radius: 6px; --radius-lg: 8px; --radius-xl: 12px; --radius-full: 9999px;
+        }
+        body { font-family: var(--font); background: var(--bg); color: var(--text-body); }
+
+        .admin-layout { display: flex; min-height: 100vh; }
+
+        /* Sidebar */
+        .sidebar { width: 240px; background: #1E293B; color: white; position: fixed; top: 0; left: 0; bottom: 0; display: flex; flex-direction: column; }
+        .sidebar-header { padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .sidebar-logo { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; color: white; text-decoration: none; }
+        .sidebar-logo-icon { width: 32px; height: 32px; background: linear-gradient(135deg, var(--primary), var(--success)); border-radius: var(--radius); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+        .sidebar-nav { flex: 1; padding: 16px 12px; overflow-y: auto; }
+        .sidebar-section { margin-bottom: 24px; }
+        .sidebar-section-title { font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 0.05em; padding: 0 8px; margin-bottom: 8px; }
+        .sidebar-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--radius); color: rgba(255,255,255,0.7); font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s; text-decoration: none; margin-bottom: 2px; }
+        .sidebar-item:hover { background: rgba(255,255,255,0.1); color: white; }
+        .sidebar-item.active { background: var(--primary); color: white; }
+        .sidebar-item-icon { width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+        .sidebar-item-badge { margin-left: auto; background: var(--error); color: white; font-size: 11px; font-weight: 600; padding: 2px 6px; border-radius: var(--radius-full); }
+        .sidebar-footer { padding: 16px 12px; border-top: 1px solid rgba(255,255,255,0.1); }
+        .sidebar-user { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: var(--radius); cursor: pointer; }
+        .sidebar-user:hover { background: rgba(255,255,255,0.1); }
+        .sidebar-user-avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--purple)); display: flex; align-items: center; justify-content: center; color: white; font-size: 14px; font-weight: 600; }
+        .sidebar-user-info { flex: 1; }
+        .sidebar-user-name { font-size: 13px; font-weight: 600; color: white; }
+        .sidebar-user-role { font-size: 11px; color: rgba(255,255,255,0.5); }
+
+        /* Main */
+        .main-content { flex: 1; margin-left: 240px; display: flex; flex-direction: column; }
+        .main-header { background: var(--bg-white); border-bottom: 1px solid var(--border); padding: 0 24px; height: 64px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; }
+        .header-left { display: flex; align-items: center; gap: 16px; }
+        .header-title { font-size: 18px; font-weight: 700; color: var(--text-dark); }
+        .header-breadcrumb { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-muted); }
+        .header-right { display: flex; align-items: center; gap: 12px; }
+        .header-search { display: flex; align-items: center; gap: 8px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 12px; width: 240px; }
+        .header-search input { flex: 1; border: none; outline: none; font-size: 13px; background: transparent; }
+
+        .page-content { flex: 1; padding: 24px; }
+
+        /* Filters */
+        .filters-bar { background: var(--bg-white); border-radius: var(--radius-xl); border: 1px solid var(--border); padding: 16px 20px; margin-bottom: 20px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .filter-group { display: flex; align-items: center; gap: 8px; }
+        .filter-label { font-size: 13px; color: var(--text-muted); white-space: nowrap; }
+        .filter-select { padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 13px; outline: none; cursor: pointer; background: white; min-width: 110px; }
+        .filter-input { padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 13px; outline: none; width: 180px; }
+        .filter-input:focus { border-color: var(--primary); }
+        .filter-btn { padding: 6px 16px; border-radius: var(--radius); font-size: 13px; font-weight: 600; border: none; cursor: pointer; transition: all 0.2s; }
+        .filter-btn.primary { background: var(--primary); color: white; }
+        .filter-btn.primary:hover { background: var(--primary-dark); }
+        .filter-btn.secondary { background: var(--bg); color: var(--text-body); border: 1px solid var(--border); }
+        .filter-btn.secondary:hover { background: var(--bg-warm); }
+        .filter-spacer { flex: 1; }
+        .filter-stats { font-size: 13px; color: var(--text-muted); }
+
+        /* Content Grid */
+        .content-grid { display: grid; grid-template-columns: 1fr 340px; gap: 20px; }
+
+        /* Card */
+        .card { background: var(--bg-white); border-radius: var(--radius-xl); border: 1px solid var(--border); overflow: hidden; }
+        .card-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--border-light); }
+        .card-title { font-size: 15px; font-weight: 700; color: var(--text-dark); display: flex; align-items: center; gap: 8px; }
+        .card-actions { display: flex; gap: 8px; }
+        .btn { padding: 8px 16px; border-radius: var(--radius); font-size: 13px; font-weight: 600; border: none; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 6px; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-secondary { background: var(--bg); color: var(--text-dark); border: 1px solid var(--border); }
+        .btn-secondary:hover { background: var(--bg-warm); }
+        .btn-sm { padding: 5px 10px; font-size: 12px; }
+        .btn-danger { background: var(--error-bg); color: var(--error); }
+        .btn-danger:hover { background: var(--error); color: white; }
+        .btn-success { background: var(--success-bg); color: var(--success); }
+        .btn-success:hover { background: var(--success); color: white; }
+
+        /* Table */
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 12px 16px; font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; background: var(--bg-warm); border-bottom: 1px solid var(--border); white-space: nowrap; }
+        td { padding: 14px 16px; font-size: 13px; color: var(--text-dark); border-bottom: 1px solid var(--border-light); vertical-align: middle; }
+        tr:hover td { background: var(--bg-warm); }
+        tr:last-child td { border-bottom: none; }
+
+        /* Question Cell */
+        .question-cell { max-width: 400px; }
+        .question-type { display: inline-block; padding: 2px 8px; border-radius: var(--radius-sm); font-size: 11px; font-weight: 600; margin-bottom: 4px; }
+        .question-type.choice { background: var(--primary-bg); color: var(--primary); }
+        .question-type.fill { background: var(--success-bg); color: var(--success); }
+        .question-type.essay { background: var(--warning-bg); color: var(--warning); }
+        .question-type.judge { background: var(--purple-bg); color: var(--purple); }
+        .question-text { font-size: 13px; color: var(--text-dark); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+        /* Tags */
+        .tag { display: inline-flex; padding: 3px 8px; border-radius: var(--radius-sm); font-size: 11px; font-weight: 600; margin-right: 4px; margin-bottom: 2px; }
+        .tag.math { background: #DBEAFE; color: #1D4ED8; }
+        .tag.physics { background: #FEF3C7; color: #D97706; }
+        .tag.chemistry { background: #D1FAE5; color: #16A34A; }
+        .tag.chinese { background: #FEE2E2; color: #DC2626; }
+        .tag.english { background: #F3E8FF; color: #7C3AED; }
+        .tag.difficulty { background: var(--bg); color: var(--text-muted); }
+
+        /* Difficulty */
+        .difficulty { display: flex; align-items: center; gap: 2px; }
+        .difficulty-star { font-size: 12px; color: var(--warning); }
+        .difficulty-star.empty { color: #E2E8F0; }
+
+        /* Status Toggle */
+        .toggle { width: 40px; height: 22px; background: #CBD5E1; border-radius: var(--radius-full); position: relative; cursor: pointer; transition: background 0.2s; }
+        .toggle.active { background: var(--success); }
+        .toggle::after { content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; background: white; border-radius: 50%; transition: transform 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+        .toggle.active::after { transform: translateX(18px); }
+
+        /* Action Buttons */
+        .action-btn { width: 28px; height: 28px; border-radius: var(--radius-sm); border: none; background: transparent; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; color: var(--text-muted); transition: all 0.2s; }
+        .action-btn:hover { background: var(--bg); color: var(--text-dark); }
+        .action-btn.danger:hover { background: var(--error-bg); color: var(--error); }
+
+        /* Pagination */
+        .pagination { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-top: 1px solid var(--border-light); }
+        .pagination-info { font-size: 13px; color: var(--text-muted); }
+        .pagination-controls { display: flex; align-items: center; gap: 4px; }
+        .page-btn { min-width: 32px; height: 32px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: white; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--text-muted); transition: all 0.2s; }
+        .page-btn:hover { border-color: var(--primary); color: var(--primary); }
+        .page-btn.active { background: var(--primary); border-color: var(--primary); color: white; }
+
+        /* Stats */
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+        .stat-mini { background: var(--bg-white); border-radius: var(--radius-lg); border: 1px solid var(--border); padding: 16px; text-align: center; }
+        .stat-value { font-size: 22px; font-weight: 700; color: var(--text-dark); }
+        .stat-label { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+        /* Question Preview */
+        .preview-box { background: var(--bg); border-radius: var(--radius-lg); padding: 16px; margin-bottom: 16px; }
+        .preview-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+        .preview-id { font-size: 12px; color: var(--text-muted); font-family: monospace; }
+        .preview-meta { display: flex; gap: 8px; }
+        .preview-content { font-size: 14px; color: var(--text-dark); line-height: 1.6; margin-bottom: 12px; }
+        .preview-options { display: flex; flex-direction: column; gap: 8px; }
+        .preview-option { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: var(--text-dark); }
+        .preview-option-label { width: 20px; height: 20px; border-radius: 50%; background: var(--bg-white); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: var(--text-muted); flex-shrink: 0; }
+        .preview-answer { background: var(--success-bg); border-radius: var(--radius); padding: 12px; margin-top: 12px; }
+        .preview-answer-label { font-size: 11px; color: var(--success); font-weight: 600; margin-bottom: 4px; }
+        .preview-answer-text { font-size: 13px; color: var(--text-dark); }
+
+        /* Form */
+        .form-group { margin-bottom: 16px; }
+        .form-label { display: block; font-size: 13px; font-weight: 600; color: var(--text-dark); margin-bottom: 6px; }
+        .form-input { width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 13px; outline: none; transition: border-color 0.2s; font-family: inherit; }
+        .form-input:focus { border-color: var(--primary); }
+        .form-textarea { width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 13px; outline: none; resize: vertical; min-height: 100px; font-family: inherit; }
+        .form-select { width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 13px; outline: none; cursor: pointer; background: white; }
+
+        /* Modal */
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 24px; }
+        .modal-overlay.active { display: flex; }
+        .modal { background: var(--bg-white); border-radius: var(--radius-xl); width: 100%; max-width: 700px; max-height: 90vh; overflow: hidden; display: flex; flex-direction: column; }
+        .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--border-light); }
+        .modal-title { font-size: 16px; font-weight: 700; color: var(--text-dark); }
+        .modal-close { width: 32px; height: 32px; border-radius: var(--radius); border: none; background: transparent; cursor: pointer; font-size: 18px; color: var(--text-muted); }
+        .modal-body { flex: 1; overflow-y: auto; padding: 20px; }
+        .modal-footer { padding: 16px 20px; border-top: 1px solid var(--border-light); display: flex; gap: 12px; justify-content: flex-end; }
+
+        /* Upload */
+        .upload-area { border: 2px dashed var(--border); border-radius: var(--radius-lg); padding: 32px; text-align: center; cursor: pointer; transition: all 0.2s; }
+        .upload-area:hover { border-color: var(--primary); background: var(--primary-bg); }
+        .upload-icon { font-size: 32px; margin-bottom: 8px; }
+        .upload-text { font-size: 13px; color: var(--text-muted); }
+        .upload-text strong { color: var(--primary); }
+    </style>
+</head>
+<body>
+    <div class="admin-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <a href="dashboard.html" class="sidebar-logo">
+                    <div class="sidebar-logo-icon">📚</div>
+                    <span>伴学网</span>
+                </a>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">数据概览</div>
+                    <a href="dashboard.html" class="sidebar-item">📊 数据看板</a>
+                    <a href="#" class="sidebar-item">📈 数据分析</a>
+                </div>
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">用户管理</div>
+                    <a href="users.html" class="sidebar-item">👥 用户列表</a>
+                    <a href="#" class="sidebar-item">👨‍👩‍👧 家长管理</a>
+                </div>
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">内容管理</div>
+                    <a href="questions.html" class="sidebar-item active">📚 题库管理<span class="sidebar-item-badge">3</span></a>
+                    <a href="#" class="sidebar-item">🎬 课程管理</a>
+                    <a href="#" class="sidebar-item">📝 试卷管理</a>
+                    <a href="#" class="sidebar-item">🏷️ 知识点管理</a>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="sidebar-user">
+                    <div class="sidebar-user-avatar">管</div>
+                    <div class="sidebar-user-info">
+                        <div class="sidebar-user-name">管理员</div>
+                        <div class="sidebar-user-role">超级管理员</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="main-header">
+                <div class="header-left">
+                    <h1 class="header-title">题库管理</h1>
+                    <div class="header-breadcrumb">
+                        <a href="#" style="color: var(--text-muted); text-decoration:none;">首页</a>
+                        <span>/</span>
+                        <a href="#" style="color: var(--text-muted); text-decoration:none;">内容管理</a>
+                        <span>/</span>
+                        <span style="color: var(--text-dark);">题库管理</span>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="header-search">
+                        <span>🔍</span>
+                        <input type="text" placeholder="搜索题目...">
+                    </div>
+                </div>
+            </header>
+
+            <div class="page-content">
+                <!-- Filters -->
+                <div class="filters-bar">
+                    <div class="filter-group">
+                        <span class="filter-label">学科：</span>
+                        <select class="filter-select">
+                            <option>全部学科</option>
+                            <option>数学</option>
+                            <option>物理</option>
+                            <option>化学</option>
+                            <option>语文</option>
+                            <option>英语</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <span class="filter-label">题型：</span>
+                        <select class="filter-select">
+                            <option>全部</option>
+                            <option>选择题</option>
+                            <option>填空题</option>
+                            <option>解答题</option>
+                            <option>判断题</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <span class="filter-label">难度：</span>
+                        <select class="filter-select">
+                            <option>全部</option>
+                            <option>基础</option>
+                            <option>进阶</option>
+                            <option>挑战</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <span class="filter-label">状态：</span>
+                        <select class="filter-select">
+                            <option>全部</option>
+                            <option>已上线</option>
+                            <option>待审核</option>
+                            <option>已下架</option>
+                        </select>
+                    </div>
+                    <input type="text" class="filter-input" placeholder="搜索题目ID/内容...">
+                    <button class="filter-btn primary">搜索</button>
+                    <button class="filter-btn secondary">重置</button>
+                    <div class="filter-spacer"></div>
+                    <span class="filter-stats">共 45,678 道题目</span>
+                </div>
+
+                <!-- Stats -->
+                <div class="stats-grid">
+                    <div class="stat-mini">
+                        <div class="stat-value">45,678</div>
+                        <div class="stat-label">题目总数</div>
+                    </div>
+                    <div class="stat-mini">
+                        <div class="stat-value">38,920</div>
+                        <div class="stat-label">已上线</div>
+                    </div>
+                    <div class="stat-mini">
+                        <div class="stat-value">5,234</div>
+                        <div class="stat-label">待审核</div>
+                    </div>
+                    <div class="stat-mini">
+                        <div class="stat-value">1,524</div>
+                        <div class="stat-label">已下架</div>
+                    </div>
+                </div>
+
+                <!-- Content Grid -->
+                <div class="content-grid">
+                    <!-- Question Table -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">📚 题目列表</h2>
+                            <div class="card-actions">
+                                <button class="btn secondary btn-sm">📥 导入</button>
+                                <button class="btn secondary btn-sm">📤 导出</button>
+                                <button class="btn primary btn-sm" onclick="showAddModal()">➕ 添加题目</button>
+                            </div>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>题目ID</th>
+                                        <th>题目内容</th>
+                                        <th>学科</th>
+                                        <th>题型</th>
+                                        <th>难度</th>
+                                        <th>使用</th>
+                                        <th>状态</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr onclick="selectQuestion(1)" style="cursor:pointer;">
+                                        <td style="font-family:monospace; color:var(--text-muted); font-size:12px;">#MATH-0892</td>
+                                        <td>
+                                            <div class="question-cell">
+                                                <div class="question-type choice">选择题</div>
+                                                <div class="question-text">已知二次函数 y = ax² + bx + c（a ≠ 0）的图像开口向下，且经过点 (1, 2) 和 (3, 4)，则下列判断正确的是（ ）</div>
+                                            </div>
+                                        </td>
+                                        <td><span class="tag math">数学</span></td>
+                                        <td>选择题</td>
+                                        <td>
+                                            <div class="difficulty">
+                                                <span class="difficulty-star">⭐</span>
+                                                <span class="difficulty-star">⭐</span>
+                                                <span class="difficulty-star">⭐</span>
+                                            </div>
+                                        </td>
+                                        <td style="color:var(--text-muted); font-size:12px;">1,234</td>
+                                        <td><div class="toggle active" onclick="event.stopPropagation();"></div></td>
+                                        <td>
+                                            <button class="action-btn" onclick="event.stopPropagation();">✏️</button>
+                                            <button class="action-btn danger" onclick="event.stopPropagation();">🗑️</button>
+                                        </td>
+                                    </tr>
+                                    <tr onclick="selectQuestion(2)" style="cursor:pointer;">
+                                        <td style="font-family:monospace; color:var(--text-muted); font-size:12px;">#MATH-0891</td>
+                                        <td>
+                                            <div class="question-cell">
+                                                <div class="question-type fill">填空题</div>
+                                                <div class="question-text">若方程 x² - 2x + m = 0 有两个不相等的实数根，则实数 m 的取值范围是 __________。</div>
+                                            </div>
+                                        </td>
+                                        <td><span class="tag math">数学</span></td>
+                                        <td>填空题</td>
+                                        <td>
+                                            <div class="difficulty">
+                                                <span class="difficulty-star">⭐</span>
+                                                <span class="difficulty-star">⭐</span>
+                                                <span class="difficulty-star empty">⭐</span>
+                                            </div>
+                                        </td>
+                                        <td style="color:var(--text-muted); font-size:12px;">892</td>
+                                        <td><div class="toggle active" onclick="event.stopPropagation();"></div></td>
+                                        <td>
+                                            <button class="action-btn" onclick="event.stopPropagation();">✏️</button>
+                                            <button class="action-btn danger" onclick="event.stopPropagation();">🗑️</button>
+                                        </td>
+                                    </tr>
+                                    <tr onclick="selectQuestion(3)" style="cursor:pointer;">
+                                        <td style="font-family:monospace; color:var(--text-muted); font-size:12px;">#PHY-0456</td>
+                                        <td>
+                                            <div class="question-cell">
+                                                <div class="question-type essay">解答题</div>
+                                                <div class="question-text">一质量为 2kg 的物体在水平地面上受到水平拉力 F = 10N 的作用，物体与地面间的动摩擦因数为 μ = 0.3...</div>
+                                            </div>
+                                        </td>
+                                        <td><span class="tag physics">物理</span></td>
+                                        <td>解答题</td>
+                                        <td>
+                                            <div class="difficulty">
+                                                <span class="difficulty-star">⭐</span>
+                                                <span class="difficulty-star">⭐</span>
+                                                <span class="difficulty-star">⭐</span>
+                                            </div>
+                                        </td>
+                                        <td style="color:var(--text-muted); font-size:12px;">567</td>
+                                        <td><div class="toggle active" onclick="event.stopPropagation();"></div></td>
+                                        <td>
+                                            <button class="action-btn" onclick="event.stopPropagation();">✏️</button>
+                                            <button class="action-btn danger" onclick="event.stopPropagation();">🗑️</button>
+                                        </td>
+                                    </tr>
+                                    <tr onclick="selectQuestion(4)" style="cursor:pointer;">
+                                        <td style="font-family:monospace; color:var(--text-muted); font-size:12px;">#CHEM-0345</td>
+                                        <td>
+                                            <div class="question-cell">
+                                                <div class="question-type choice">选择题</div>
+                                                <div class="question-text">下列反应属于氧化还原反应的是（ ）</div>
+                                            </div>
+                                        </td>
+                                        <td><span class="tag chemistry">化学</span></td>
+                                        <td>选择题</td>
+                                        <td>
+                                            <div class="difficulty">
+                                                <span class="difficulty-star">⭐</span>
+                                                <span class="difficulty-star empty">⭐</span>
+                                                <span class="difficulty-star empty">⭐</span>
+                                            </div>
+                                        </td>
+                                        <td style="color:var(--text-muted); font-size:12px;">2,108</td>
+                                        <td><div class="toggle" onclick="event.stopPropagation();"></div></td>
+                                        <td>
+                                            <button class="action-btn" onclick="event.stopPropagation();">✏️</button>
+                                            <button class="action-btn danger" onclick="event.stopPropagation();">🗑️</button>
+                                        </td>
+                                    </tr>
+                                    <tr onclick="selectQuestion(5)" style="cursor:pointer;">
+                                        <td style="font-family:monospace; color:var(--text-muted); font-size:12px;">#MATH-0890</td>
+                                        <td>
+                                            <div class="question-cell">
+                                                <div class="question-type choice">选择题</div>
+                                                <div class="question-text">若 a、b 为实数，且 a > b，则下列不等式一定成立的是（ ）</div>
+                                            </div>
+                                        </td>
+                                        <td><span class="tag math">数学</span></td>
+                                        <td>选择题</td>
+                                        <td>
+                                            <div class="difficulty">
+                                                <span class="difficulty-star">⭐</span>
+                                                <span class="difficulty-star">⭐</span>
+                                                <span class="difficulty-star empty">⭐</span>
+                                            </div>
+                                        </td>
+                                        <td style="color:var(--text-muted); font-size:12px;">756</td>
+                                        <td><div class="toggle active" onclick="event.stopPropagation();"></div></td>
+                                        <td>
+                                            <button class="action-btn" onclick="event.stopPropagation();">✏️</button>
+                                            <button class="action-btn danger" onclick="event.stopPropagation();">🗑️</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="pagination">
+                            <div class="pagination-info">显示 1-5 条，共 45,678 条</div>
+                            <div class="pagination-controls">
+                                <button class="page-btn">«</button>
+                                <button class="page-btn">‹</button>
+                                <button class="page-btn active">1</button>
+                                <button class="page-btn">2</button>
+                                <button class="page-btn">3</button>
+                                <button class="page-btn">...</button>
+                                <button class="page-btn">9136</button>
+                                <button class="page-btn">›</button>
+                                <button class="page-btn">»</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Question Preview Panel -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">👁️ 题目详情</h2>
+                        </div>
+                        <div class="card-body">
+                            <div class="preview-box">
+                                <div class="preview-header">
+                                    <span class="preview-id">#MATH-0892</span>
+                                    <div class="preview-meta">
+                                        <span class="tag math">数学</span>
+                                        <span class="question-type choice">选择题</span>
+                                    </div>
+                                </div>
+                                <div class="preview-content">
+                                    已知二次函数 y = ax² + bx + c（a ≠ 0）的图像开口向下，且经过点 (1, 2) 和 (3, 4)，则下列判断正确的是（ ）
+                                </div>
+                                <div class="preview-options">
+                                    <div class="preview-option">
+                                        <span class="preview-option-label">A</span>
+                                        <span>a > 0</span>
+                                    </div>
+                                    <div class="preview-option">
+                                        <span class="preview-option-label">B</span>
+                                        <span>对称轴在 y 轴左侧</span>
+                                    </div>
+                                    <div class="preview-option">
+                                        <span class="preview-option-label">C</span>
+                                        <span>函数有最大值</span>
+                                    </div>
+                                    <div class="preview-option">
+                                        <span class="preview-option-label">D</span>
+                                        <span>当 x < 0 时，y 随 x 增大而增大</span>
+                                    </div>
+                                </div>
+                                <div class="preview-answer">
+                                    <div class="preview-answer-label">✓ 正确答案</div>
+                                    <div class="preview-answer-text">C</div>
+                                </div>
+                            </div>
+
+                            <div style="margin-bottom: 16px;">
+                                <div style="font-size:13px; font-weight:600; color:var(--text-dark); margin-bottom:8px;">解析</div>
+                                <div style="font-size:13px; color:var(--text-body); line-height:1.6; background:var(--bg); padding:12px; border-radius:var(--radius);">
+                                    由于二次函数图像开口向下，所以 a < 0，故 A 错误；对称轴位置无法确定，B 错误；因为开口向下，函数有最大值，C 正确；D 选项需要结合对称轴位置判断，无法确定。
+                                </div>
+                            </div>
+
+                            <div style="margin-bottom: 16px;">
+                                <div style="font-size:13px; font-weight:600; color:var(--text-dark); margin-bottom:8px;">知识点</div>
+                                <div>
+                                    <span class="tag" style="background:#DBEAFE; color:#1D4ED8;">二次函数</span>
+                                    <span class="tag" style="background:#DBEAFE; color:#1D4ED8;">函数图像</span>
+                                </div>
+                            </div>
+
+                            <div style="margin-bottom: 16px;">
+                                <div style="font-size:13px; font-weight:600; color:var(--text-dark); margin-bottom:8px;">难度</div>
+                                <div class="difficulty">
+                                    <span class="difficulty-star">⭐</span>
+                                    <span class="difficulty-star">⭐</span>
+                                    <span class="difficulty-star">⭐</span>
+                                </div>
+                            </div>
+
+                            <div style="display:flex; gap:8px; margin-top:20px;">
+                                <button class="btn primary" style="flex:1;">✏️ 编辑</button>
+                                <button class="btn secondary" style="flex:1;">📋 复制</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Question Modal -->
+    <div class="modal-overlay" id="addModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">➕ 添加题目</h3>
+                <button class="modal-close" onclick="closeModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px;">
+                    <div class="form-group">
+                        <label class="form-label">学科 *</label>
+                        <select class="form-select">
+                            <option>数学</option>
+                            <option>物理</option>
+                            <option>化学</option>
+                            <option>语文</option>
+                            <option>英语</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">题型 *</label>
+                        <select class="form-select">
+                            <option>选择题</option>
+                            <option>填空题</option>
+                            <option>解答题</option>
+                            <option>判断题</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px;">
+                    <div class="form-group">
+                        <label class="form-label">难度 *</label>
+                        <select class="form-select">
+                            <option>基础</option>
+                            <option>进阶</option>
+                            <option>挑战</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">来源</label>
+                        <input type="text" class="form-input" placeholder="如：2026年高考真题">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">题目内容 *</label>
+                    <textarea class="form-textarea" placeholder="请输入题目内容...">已知二次函数 y = ax² + bx + c（a ≠ 0）的图像开口向下，且经过点 (1, 2) 和 (3, 4)，则下列判断正确的是（ ）</textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">选项（选择题填写）</label>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                        <input type="text" class="form-input" placeholder="A. " value="a > 0">
+                        <input type="text" class="form-input" placeholder="B. " value="对称轴在 y 轴左侧">
+                        <input type="text" class="form-input" placeholder="C. " value="函数有最大值">
+                        <input type="text" class="form-input" placeholder="D. " value="当 x < 0 时，y 随 x 增大而增大">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">正确答案 *</label>
+                    <select class="form-select">
+                        <option>A</option>
+                        <option selected>B</option>
+                        <option>C</option>
+                        <option>D</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">解析</label>
+                    <textarea class="form-textarea" placeholder="请输入题目解析...">由于二次函数图像开口向下，所以 a < 0，故 A 错误；对称轴位置无法确定，B 错误；因为开口向下，函数有最大值，C 正确；D 选项需要结合对称轴位置判断，无法确定。</textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">知识点标签</label>
+                    <input type="text" class="form-input" placeholder="输入标签后按回车添加" value="二次函数, 函数图像">
+                </div>
+
+                <div class="form-group" style="margin-top:24px;">
+                    <div class="upload-area">
+                        <div class="upload-icon">📎</div>
+                        <div class="upload-text">拖拽文件到此处或 <strong>点击上传</strong></div>
+                        <div class="upload-text" style="margin-top:4px; font-size:11px;">支持 .docx, .xlsx, .json 格式</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn secondary" onclick="closeModal()">取消</button>
+                <button class="btn secondary">保存草稿</button>
+                <button class="btn primary">保存并发布</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showAddModal() {
+            document.getElementById('addModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('addModal').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        function selectQuestion(id) {
+            document.querySelectorAll('tbody tr').forEach(tr => tr.style.background = '');
+            event.currentTarget.style.background = 'var(--primary-bg)';
+        }
+
+        document.querySelectorAll('.toggle').forEach(toggle => {
+            toggle.addEventListener('click', function(e) {
+                e.stopPropagation();
+                this.classList.toggle('active');
+            });
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeModal();
+        });
+    </script>
+</body>
+</html>

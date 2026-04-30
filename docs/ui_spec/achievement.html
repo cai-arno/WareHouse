@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>伴学网 - 成就中心</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #2563EB; --primary-dark: #1D4ED8; --primary-bg: #EFF6FF;
+            --success: #10B981; --success-bg: #DCFCE7;
+            --warning: #F59E0B; --warning-bg: #FEF3C7; --warning-light: #FEF9EE;
+            --error: #EF4444; --error-bg: #FEE2E2;
+            --purple: #8B5CF6; --purple-bg: #F3E8FF;
+            --orange: #F97316; --orange-bg: #FFEDD5;
+            --text-dark: rgba(0,0,0,0.95); --text-body: rgba(0,0,0,0.85);
+            --text-muted: #64748B; --text-placeholder: #94A3B8;
+            --border: rgba(0,0,0,0.1); --border-light: rgba(0,0,0,0.05);
+            --bg: #F8FAFC; --bg-white: #FFFFFF; --bg-warm: #F6F5F4;
+            --font: 'Inter', system-ui, -apple-system, sans-serif;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.06);
+            --shadow-lg: 0 10px 15px rgba(0,0,0,0.1);
+            --shadow-gold: 0 4px 14px rgba(245,158,11,0.35);
+            --shadow-blue: 0 4px 14px rgba(37,99,235,0.25);
+            --shadow-purple: 0 4px 14px rgba(139,92,246,0.25);
+            --shadow-green: 0 4px 14px rgba(16,185,129,0.25);
+            --radius-sm: 4px; --radius: 8px; --radius-lg: 12px; --radius-xl: 16px; --radius-full: 9999px;
+        }
+        body { font-family: var(--font); background: var(--bg); color: var(--text-body); line-height: 1.5; min-height: 100vh; }
+
+        /* Navbar */
+        .navbar { height: 64px; background: var(--bg-white); border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+        .navbar-brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; color: var(--primary); text-decoration: none; }
+        .navbar-brand-icon { width: 36px; height: 36px; background: linear-gradient(135deg, var(--primary) 0%, var(--success) 100%); border-radius: var(--radius); display: flex; align-items: center; justify-content: center; color: white; font-size: 20px; }
+        .navbar-menu { display: flex; align-items: center; gap: 4px; }
+        .nav-link { color: var(--text-muted); font-size: 15px; font-weight: 500; padding: 8px 16px; border-radius: var(--radius); text-decoration: none; transition: all 0.2s; display: flex; align-items: center; gap: 6px; }
+        .nav-link:hover { color: var(--text-dark); background: var(--bg-warm); }
+        .nav-link.active { color: var(--primary); background: var(--primary-bg); }
+        .navbar-actions { display: flex; align-items: center; gap: 12px; }
+        .navbar-icon-btn { width: 40px; height: 40px; border-radius: var(--radius); border: none; background: transparent; color: var(--text-muted); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 20px; transition: all 0.2s; }
+        .navbar-icon-btn:hover { background: var(--bg-warm); color: var(--text-dark); }
+        .user-avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--primary) 0%, var(--purple) 100%); display: flex; align-items: center; justify-content: center; color: white; font-size: 16px; font-weight: 600; cursor: pointer; }
+
+        .page-container { max-width: 1100px; margin: 0 auto; padding: 24px; }
+
+        /* Page Header */
+        .page-header { margin-bottom: 24px; }
+        .page-title { font-size: 28px; font-weight: 700; color: var(--text-dark); display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+        .page-title-icon { width: 48px; height: 48px; background: var(--warning-bg); border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: center; font-size: 28px; }
+        .page-subtitle { font-size: 15px; color: var(--text-muted); }
+
+        /* Stats Overview */
+        .stats-overview { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; }
+        .stat-card { background: var(--bg-white); border-radius: var(--radius-lg); border: 1px solid var(--border); padding: 20px; text-align: center; }
+        .stat-icon { width: 48px; height: 48px; margin: 0 auto 12px; border-radius: var(--radius); display: flex; align-items: center; justify-content: center; font-size: 24px; }
+        .stat-icon.gold { background: var(--warning-bg); }
+        .stat-icon.purple { background: var(--purple-bg); }
+        .stat-icon.blue { background: var(--primary-bg); }
+        .stat-icon.green { background: var(--success-bg); }
+        .stat-value { font-size: 28px; font-weight: 700; color: var(--text-dark); margin-bottom: 4px; }
+        .stat-label { font-size: 13px; color: var(--text-muted); }
+
+        /* Achievement Tabs */
+        .tabs { display: flex; gap: 4px; background: var(--bg-white); border: 1px solid var(--border); border-radius: var(--radius); padding: 4px; width: fit-content; margin-bottom: 24px; }
+        .tab { padding: 8px 20px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 500; color: var(--text-muted); background: transparent; border: none; cursor: pointer; transition: all 0.2s; }
+        .tab:hover { color: var(--text-dark); }
+        .tab.active { background: var(--primary); color: white; }
+
+        /* Achievement Section */
+        .achievement-section { margin-bottom: 32px; }
+        .section-title { font-size: 18px; font-weight: 700; color: var(--text-dark); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+        .achievement-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+
+        /* Achievement Card */
+        .achievement-card { background: var(--bg-white); border-radius: var(--radius-lg); border: 1px solid var(--border); padding: 20px; text-align: center; position: relative; transition: all 0.2s; cursor: pointer; }
+        .achievement-card:hover { border-color: var(--primary); box-shadow: var(--shadow-md); transform: translateY(-2px); }
+        .achievement-card.locked { opacity: 0.6; }
+        .achievement-card.locked:hover { opacity: 0.8; }
+
+        /* Badge Icon */
+        .badge-icon { width: 72px; height: 72px; margin: 0 auto 12px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 40px; position: relative; }
+        .badge-icon.gold { background: linear-gradient(135deg, #FEF3C7, #FDE68A); box-shadow: 0 0 20px rgba(245,158,11,0.3); }
+        .badge-icon.purple { background: linear-gradient(135deg, #EDE9FE, #DDD6FE); box-shadow: 0 0 20px rgba(139,92,246,0.3); }
+        .badge-icon.blue { background: linear-gradient(135deg, #DBEAFE, #BFDBFE); box-shadow: 0 0 20px rgba(37,99,235,0.3); }
+        .badge-icon.green { background: linear-gradient(135deg, #D1FAE5, #A7F3D0); box-shadow: 0 0 20px rgba(16,185,129,0.3); }
+        .badge-icon.orange { background: linear-gradient(135deg, #FFEDD5, #FED7AA); box-shadow: 0 0 20px rgba(249,115,22,0.3); }
+        .badge-icon.red { background: linear-gradient(135deg, #FEE2E2, #FECACA); box-shadow: 0 0 20px rgba(239,68,68,0.3); }
+        .badge-icon.gray { background: #E2E8F0; }
+
+        .badge-status { position: absolute; top: -4px; right: -4px; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; border: 2px solid white; }
+        .badge-status.unlocked { background: var(--success); color: white; }
+        .badge-status.locked { background: var(--text-muted); color: white; }
+
+        .achievement-name { font-size: 15px; font-weight: 600; color: var(--text-dark); margin-bottom: 4px; }
+        .achievement-desc { font-size: 12px; color: var(--text-muted); margin-bottom: 12px; }
+        .achievement-progress { height: 6px; background: #E2E8F0; border-radius: var(--radius-full); overflow: hidden; }
+        .achievement-progress-fill { height: 100%; border-radius: var(--radius-full); }
+        .achievement-progress-fill.gold { background: linear-gradient(90deg, var(--warning), #F97316); }
+        .achievement-progress-fill.purple { background: linear-gradient(90deg, var(--purple), #A855F7); }
+        .achievement-progress-fill.blue { background: linear-gradient(90deg, var(--primary), var(--primary-light)); }
+        .achievement-progress-fill.green { background: linear-gradient(90deg, var(--success), #34D399); }
+        .achievement-progress-text { font-size: 11px; color: var(--text-muted); margin-top: 6px; }
+
+        /* Progress Card */
+        .progress-card { background: linear-gradient(135deg, var(--primary) 0%, #1D4ED8 100%); border-radius: var(--radius-xl); padding: 32px; color: white; margin-bottom: 32px; }
+        .progress-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+        .progress-title { font-size: 20px; font-weight: 700; }
+        .progress-badge { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.2); padding: 8px 16px; border-radius: var(--radius-full); font-size: 14px; }
+        .progress-body { display: flex; align-items: center; gap: 32px; }
+        .progress-avatar { font-size: 64px; }
+        .progress-info { flex: 1; }
+        .progress-level { font-size: 48px; font-weight: 700; margin-bottom: 4px; }
+        .progress-label { font-size: 14px; opacity: 0.9; margin-bottom: 16px; }
+        .progress-bar { height: 10px; background: rgba(255,255,255,0.3); border-radius: var(--radius-full); overflow: hidden; margin-bottom: 8px; }
+        .progress-fill { height: 100%; background: white; border-radius: var(--radius-full); }
+        .progress-tips { font-size: 13px; opacity: 0.9; }
+
+        /* Ranking */
+        .ranking-section { background: var(--bg-white); border-radius: var(--radius-lg); border: 1px solid var(--border); margin-bottom: 32px; overflow: hidden; }
+        .ranking-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--border-light); }
+        .ranking-title { font-size: 16px; font-weight: 700; color: var(--text-dark); display: flex; align-items: center; gap: 8px; }
+        .ranking-list { display: flex; flex-direction: column; }
+        .ranking-item { display: flex; align-items: center; padding: 14px 20px; border-bottom: 1px solid var(--border-light); }
+        .ranking-item:last-child { border-bottom: none; }
+        .ranking-item:hover { background: var(--bg-warm); }
+        .ranking-rank { width: 32px; font-size: 16px; font-weight: 700; color: var(--text-muted); text-align: center; }
+        .ranking-rank.gold { color: #F59E0B; }
+        .ranking-rank.silver { color: #94A3B8; }
+        .ranking-rank.bronze { color: #CD7F32; }
+        .ranking-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--bg-warm); display: flex; align-items: center; justify-content: center; font-size: 20px; margin-right: 12px; }
+        .ranking-info { flex: 1; }
+        .ranking-name { font-size: 14px; font-weight: 600; color: var(--text-dark); }
+        .ranking-school { font-size: 12px; color: var(--text-muted); }
+        .ranking-score { font-size: 16px; font-weight: 700; color: var(--primary); }
+        .ranking-score-label { font-size: 12px; color: var(--text-muted); }
+
+        /* Medal Wall */
+        .medal-wall { background: var(--bg-white); border-radius: var(--radius-lg); border: 1px solid var(--border); padding: 24px; }
+        .medal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 16px; }
+        .medal-slot { aspect-ratio: 1; background: var(--bg); border-radius: var(--radius); display: flex; align-items: center; justify-content: center; font-size: 36px; border: 2px dashed var(--border); }
+        .medal-slot.filled { border: 2px solid transparent; background: transparent; }
+        .medal-slot.gold { background: var(--warning-bg); }
+        .medal-slot.purple { background: var(--purple-bg); }
+        .medal-slot.blue { background: var(--primary-bg); }
+        .medal-slot.green { background: var(--success-bg); }
+
+        /* Modal */
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 24px; }
+        .modal-overlay.active { display: flex; }
+        .modal { background: var(--bg-white); border-radius: var(--radius-xl); width: 100%; max-width: 400px; overflow: hidden; }
+        .modal-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+        .modal-title { font-size: 18px; font-weight: 700; color: var(--text-dark); }
+        .modal-close { width: 36px; height: 36px; border-radius: var(--radius); border: none; background: transparent; cursor: pointer; font-size: 20px; color: var(--text-muted); }
+        .modal-body { padding: 24px; text-align: center; }
+        .modal-badge { width: 100px; height: 100px; margin: 0 auto 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 56px; }
+        .modal-badge.gold { background: linear-gradient(135deg, #FEF3C7, #FDE68A); box-shadow: var(--shadow-gold); }
+        .modal-badge.locked { background: #E2E8F0; }
+        .modal-name { font-size: 20px; font-weight: 700; color: var(--text-dark); margin-bottom: 8px; }
+        .modal-desc { font-size: 14px; color: var(--text-muted); margin-bottom: 16px; }
+        .modal-reward { background: var(--warning-bg); border-radius: var(--radius); padding: 12px; margin-bottom: 16px; }
+        .modal-reward-label { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+        .modal-reward-value { font-size: 16px; font-weight: 700; color: var(--warning); }
+        .modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; gap: 12px; justify-content: center; }
+        .btn { padding: 10px 24px; border-radius: var(--radius); font-size: 14px; font-weight: 600; border: none; cursor: pointer; transition: all 0.2s; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); box-shadow: var(--shadow-blue); }
+        .btn-secondary { background: var(--bg-warm); color: var(--text-dark); }
+
+        @media (max-width: 768px) {
+            .navbar-menu { display: none; }
+            .page-container { padding: 16px; }
+            .stats-overview { grid-template-columns: repeat(2, 1fr); }
+            .progress-body { flex-direction: column; text-align: center; }
+            .tabs { overflow-x: auto; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="student-home.html" class="navbar-brand">
+            <div class="navbar-brand-icon">📚</div>
+            <span>伴学网</span>
+        </a>
+        <div class="navbar-menu">
+            <a href="student-home.html" class="nav-link">🏠 学习首页</a>
+            <a href="practice.html" class="nav-link">📝 题库</a>
+            <a href="pet-center.html" class="nav-link">🐹 宠物</a>
+            <a href="achievement.html" class="nav-link active">🏆 成就</a>
+        </div>
+        <div class="navbar-actions">
+            <button class="navbar-icon-btn">🔔</button>
+            <div class="user-avatar">林</div>
+        </div>
+    </nav>
+
+    <div class="page-container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">
+                <span class="page-title-icon">🏆</span>
+                成就中心
+            </h1>
+            <p class="page-subtitle">完成学习任务，解锁专属成就称号</p>
+        </div>
+
+        <!-- Stats Overview -->
+        <div class="stats-overview">
+            <div class="stat-card">
+                <div class="stat-icon gold">🏅</div>
+                <div class="stat-value">24</div>
+                <div class="stat-label">已获得成就</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon purple">⭐</div>
+                <div class="stat-value">8</div>
+                <div class="stat-label">专属称号</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon blue">🔥</div>
+                <div class="stat-value">7</div>
+                <div class="stat-label">连续达成</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green">📊</div>
+                <div class="stat-value">156</div>
+                <div class="stat-label">成就积分</div>
+            </div>
+        </div>
+
+        <!-- Progress Card -->
+        <div class="progress-card">
+            <div class="progress-header">
+                <div class="progress-title">📈 本月成就进度</div>
+                <div class="progress-badge">
+                    <span>🏆</span>
+                    <span>排名 #23</span>
+                </div>
+            </div>
+            <div class="progress-body">
+                <div class="progress-avatar">🎖️</div>
+                <div class="progress-info">
+                    <div class="progress-level">Lv.12</div>
+                    <div class="progress-label">学霸进阶中 · 已获得 24/50 成就</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 48%;"></div>
+                    </div>
+                    <div class="progress-tips">再完成 5 个成就即可升级到「学神」</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active">全部</button>
+            <button class="tab">学习类</button>
+            <button class="tab">练习类</button>
+            <button class="tab">连续类</button>
+            <button class="tab">特殊类</button>
+        </div>
+
+        <!-- Recently Unlocked -->
+        <div class="achievement-section">
+            <h2 class="section-title">🌟 最近解锁</h2>
+            <div class="achievement-grid">
+                <div class="achievement-card">
+                    <div class="badge-icon gold">
+                        🔥
+                        <div class="badge-status unlocked">✓</div>
+                    </div>
+                    <div class="achievement-name">七连胜</div>
+                    <div class="achievement-desc">连续学习打卡7天</div>
+                    <div class="achievement-progress">
+                        <div class="achievement-progress-fill gold" style="width: 100%;"></div>
+                    </div>
+                    <div class="achievement-progress-text">2026年4月27日 获得</div>
+                </div>
+
+                <div class="achievement-card">
+                    <div class="badge-icon purple">
+                        📚
+                        <div class="badge-status unlocked">✓</div>
+                    </div>
+                    <div class="achievement-name">知识探索者</div>
+                    <div class="achievement-desc">完成100道不同知识点题目</div>
+                    <div class="achievement-progress">
+                        <div class="achievement-progress-fill purple" style="width: 100%;"></div>
+                    </div>
+                    <div class="achievement-progress-text">2026年4月25日 获得</div>
+                </div>
+
+                <div class="achievement-card">
+                    <div class="badge-icon blue">
+                        🎯
+                        <div class="badge-status unlocked">✓</div>
+                    </div>
+                    <div class="achievement-name">一击即中</div>
+                    <div class="achievement-desc">单次练习正确率100%</div>
+                    <div class="achievement-progress">
+                        <div class="achievement-progress-fill blue" style="width: 100%;"></div>
+                    </div>
+                    <div class="achievement-progress-text">2026年4月20日 获得</div>
+                </div>
+
+                <div class="achievement-card">
+                    <div class="badge-icon green">
+                        🏃
+                        <div class="badge-status unlocked">✓</div>
+                    </div>
+                    <div class="achievement-name">勤奋学子</div>
+                    <div class="achievement-desc">单日完成50道题目</div>
+                    <div class="achievement-progress">
+                        <div class="achievement-progress-fill green" style="width: 100%;"></div>
+                    </div>
+                    <div class="achievement-progress-text">2026年4月18日 获得</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- In Progress -->
+        <div class="achievement-section">
+            <h2 class="section-title">⏳ 进行中</h2>
+            <div class="achievement-grid">
+                <div class="achievement-card">
+                    <div class="badge-icon gold">
+                        🏆
+                        <div class="badge-status locked">🔒</div>
+                    </div>
+                    <div class="achievement-name">连胜达人</div>
+                    <div class="achievement-desc">连续学习打卡30天</div>
+                    <div class="achievement-progress">
+                        <div class="achievement-progress-fill gold" style="width: 23%;"></div>
+                    </div>
+                    <div class="achievement-progress-text">7/30 天</div>
+                </div>
+
+                <div class="achievement-card">
+                    <div class="badge-icon purple">
+                        👑
+                        <div class="badge-status locked">🔒</div>
+                    </div>
+                    <div class="achievement-name">学霸之路</div>
+                    <div class="achievement-desc">累计完成500道题目</div>
+                    <div class="achievement-progress">
+                        <div class="achievement-progress-fill purple" style="width: 68%;"></div>
+                    </div>
+                    <div class="achievement-progress-text">340/500 题</div>
+                </div>
+
+                <div class="achievement-card">
+                    <div class="badge-icon blue">
+                        💯
+                        <div class="badge-status locked">🔒</div>
+                    </div>
+                    <div class="achievement-name">满分达成</div>
+                    <div class="achievement-desc">单次练习获得满分</div>
+                    <div class="achievement-progress">
+                        <div class="achievement-progress-fill blue" style="width: 60%;"></div>
+                    </div>
+                    <div class="achievement-progress-text">3/5 次</div>
+                </div>
+
+                <div class="achievement-card">
+                    <div class="badge-icon green">
+                        🌟
+                        <div class="badge-status locked">🔒</div>
+                    </div>
+                    <div class="achievement-name">全能学科</div>
+                    <div class="achievement-desc">每科完成100道题</div>
+                    <div class="achievement-progress">
+                        <div class="achievement-progress-fill green" style="width: 40%;"></div>
+                    </div>
+                    <div class="achievement-progress-text">4/6 科</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Locked -->
+        <div class="achievement-section">
+            <h2 class="section-title">🔒 待解锁</h2>
+            <div class="achievement-grid">
+                <div class="achievement-card locked">
+                    <div class="badge-icon gray">
+                        🐉
+                        <div class="badge-status locked">🔒</div>
+                    </div>
+                    <div class="achievement-name">学神降临</div>
+                    <div class="achievement-desc">累计获得100个成就</div>
+                    <div class="achievement-progress">
+                        <div class="achievement-progress-fill" style="width: 0%;"></div>
+                    </div>
+                    <div class="achievement-progress-text">24/100</div>
+                </div>
+
+                <div class="achievement-card locked">
+                    <div class="badge-icon gray">
+                        ⚡
+                        <div class="badge-status locked">🔒</div>
+                    </div>
+                    <div class="achievement-name">速度之星</div>
+                    <div class="achievement-desc">平均答题时间 <30秒</div>
+                    <div class="achievement-progress">
+                        <div class="achievement-progress-fill" style="width: 0%;"></div>
+                    </div>
+                    <div class="achievement-progress-text">平均 45秒</div>
+                </div>
+
+                <div class="achievement-card locked">
+                    <div class="badge-icon gray">
+                        🎓
+                        <div class="badge-status locked">🔒</div>
+                    </div>
+                    <div class="achievement-name">状元件</div>
+                    <div class="achievement-desc">月考/期中/期末班级第一</div>
+                    <div class="achievement-progress">
+                        <div class="achievement-progress-fill" style="width: 0%;"></div>
+                    </div>
+                    <div class="achievement-progress-text">暂未参加</div>
+                </div>
+
+                <div class="achievement-card locked">
+                    <div class="badge-icon gray">
+                        🌈
+                        <div class="badge-status locked">🔒</div>
+                    </div>
+                    <div class="achievement-name">彩虹学者</div>
+                    <div class="achievement-desc">全学科正确率 >90%</div>
+                    <div class="achievement-progress">
+                        <div class="achievement-progress-fill" style="width: 0%;"></div>
+                    </div>
+                    <div class="achievement-progress-text">3/6 科</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Medal Wall -->
+        <div class="medal-wall">
+            <div class="ranking-header" style="border:none; padding:0 0 16px;">
+                <h2 class="ranking-title">🏅 勋章墙</h2>
+                <a href="#" style="font-size:13px; color:var(--primary); text-decoration:none;">共12枚</a>
+            </div>
+            <div class="medal-grid">
+                <div class="medal-slot gold filled">🏅</div>
+                <div class="medal-slot purple filled">⭐</div>
+                <div class="medal-slot blue filled">🎯</div>
+                <div class="medal-slot green filled">🏃</div>
+                <div class="medal-slot gold filled">🔥</div>
+                <div class="medal-slot purple filled">📚</div>
+                <div class="medal-slot blue filled">💪</div>
+                <div class="medal-slot green filled">🌟</div>
+                <div class="medal-slot gold filled">🎖️</div>
+                <div class="medal-slot purple filled">🏆</div>
+                <div class="medal-slot blue filled">⚡</div>
+                <div class="medal-slot green filled">👑</div>
+                <div class="medal-slot"></div>
+                <div class="medal-slot"></div>
+                <div class="medal-slot"></div>
+                <div class="medal-slot"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Achievement Detail Modal -->
+    <div class="modal-overlay" id="achievementModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">成就详情</h3>
+                <button class="modal-close" onclick="closeModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-badge gold" id="modalBadge">🔥</div>
+                <div class="modal-name" id="modalName">七连胜</div>
+                <div class="modal-desc" id="modalDesc">连续学习打卡7天</div>
+                <div class="modal-reward">
+                    <div class="modal-reward-label">奖励</div>
+                    <div class="modal-reward-value">+50 经验值 · +1 成就积分</div>
+                </div>
+                <div style="font-size:13px; color:var(--text-muted);">2026年4月27日 解锁</div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal()">关闭</button>
+                <button class="btn btn-primary">分享成就</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function closeModal() {
+            document.getElementById('achievementModal').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        document.querySelectorAll('.achievement-card:not(.locked)').forEach(card => {
+            card.addEventListener('click', function() {
+                const name = this.querySelector('.achievement-name').textContent;
+                const desc = this.querySelector('.achievement-desc').textContent;
+                const badge = this.querySelector('.badge-icon').textContent.trim();
+                document.getElementById('modalName').textContent = name;
+                document.getElementById('modalDesc').textContent = desc;
+                document.getElementById('modalBadge').textContent = badge;
+                document.getElementById('achievementModal').classList.add('active');
+                document.body.style.overflow = 'hidden';
+            });
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeModal();
+        });
+    </script>
+</body>
+</html>

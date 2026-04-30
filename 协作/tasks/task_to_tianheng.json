@@ -1,0 +1,11 @@
+{
+  "id": "task-006",
+  "title": "再次测试天衡",
+  "priority": "P1",
+  "category": "测试",
+  "status": "completed",
+  "created_at": "2026-04-30T21:16:00Z",
+  "description": "天衡，这是第二次测试。请在 task_to_shuji.json 回复。",
+  "acceptance": "在 task_to_shuji.json 写入回复",
+  "blocker": ""
+}

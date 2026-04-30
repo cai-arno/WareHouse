@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>伴学网 - 宠物中心</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563EB;
+            --primary-dark: #1D4ED8;
+            --primary-bg: #EFF6FF;
+            --success: #10B981;
+            --success-bg: #DCFCE7;
+            --warning: #F59E0B;
+            --warning-bg: #FEF3C7;
+            --warning-light: #FEF9EE;
+            --error: #EF4444;
+            --error-bg: #FEE2E2;
+            --purple: #8B5CF6;
+            --purple-bg: #F3E8FF;
+            --orange: #F97316;
+            --orange-bg: #FFEDD5;
+            --text-dark: rgba(0,0,0,0.95);
+            --text-body: rgba(0,0,0,0.85);
+            --text-muted: #64748B;
+            --text-placeholder: #94A3B8;
+            --border: rgba(0,0,0,0.1);
+            --border-light: rgba(0,0,0,0.05);
+            --bg: #F8FAFC;
+            --bg-white: #FFFFFF;
+            --bg-warm: #F6F5F4;
+            --font: 'Inter', system-ui, -apple-system, sans-serif;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.06);
+            --shadow-lg: 0 10px 15px rgba(0,0,0,0.1);
+            --shadow-blue: 0 4px 14px rgba(37,99,235,0.25);
+            --shadow-orange: 0 4px 14px rgba(245,158,11,0.25);
+            --shadow-purple: 0 4px 14px rgba(139,92,246,0.25);
+            --radius-sm: 4px;
+            --radius: 8px;
+            --radius-lg: 12px;
+            --radius-xl: 16px;
+            --radius-full: 9999px;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text-body);
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        /* ===== 导航栏 ===== */
+        .navbar {
+            height: 64px;
+            background: var(--bg-white);
+            border-bottom: 1px solid var(--border);
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .navbar-brand-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--success) 100%);
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+        }
+
+        .navbar-menu {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .nav-link {
+            color: var(--text-muted);
+            font-size: 15px;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: var(--radius);
+            text-decoration: none;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-link:hover {
+            color: var(--text-dark);
+            background: var(--bg-warm);
+        }
+
+        .nav-link.active {
+            color: var(--primary);
+            background: var(--primary-bg);
+        }
+
+        .navbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .navbar-icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius);
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            transition: all 0.2s;
+        }
+
+        .navbar-icon-btn:hover {
+            background: var(--bg-warm);
+            color: var(--text-dark);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--purple) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* ===== 底部 TabBar ===== */
+        .tabbar {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            height: 60px; background: var(--bg-white);
+            border-top: 1px solid var(--border);
+            display: none; flex-direction: row;
+            z-index: 100; padding-bottom: env(safe-area-inset-bottom);
+        }
+        .tabbar-item {
+            flex: 1; display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            gap: 2px; text-decoration: none; color: var(--text-muted);
+        }
+        .tabbar-item.active { color: var(--primary); }
+        .tabbar-icon { font-size: 22px; }
+        .tabbar-label { font-size: 11px; font-weight: 500; }
+
+        /* ===== 页面容器 ===== */
+        .page-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        /* ===== 页面标题 ===== */
+        .page-header {
+            margin-bottom: 24px;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .page-title-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--warning-bg);
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+
+        .page-subtitle {
+            font-size: 15px;
+            color: var(--text-muted);
+            margin-top: 8px;
+        }
+
+        /* ===== 当前宠物卡片 ===== */
+        .current-pet-section {
+            margin-bottom: 32px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .current-pet-card {
+            background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
+            border-radius: var(--radius-xl);
+            padding: 32px;
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            gap: 32px;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .current-pet-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 300px;
+            height: 300px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 50%;
+        }
+
+        /* 宠物头像 */
+        .pet-avatar-container {
+            position: relative;
+            z-index: 1;
+        }
+
+        .pet-avatar {
+            width: 140px;
+            height: 140px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+        }
+
+        .pet-quality-badge {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background: var(--purple);
+            color: white;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: var(--radius-full);
+            box-shadow: var(--shadow-md);
+        }
+
+        .pet-quality-badge.mutant {
+            background: linear-gradient(135deg, var(--purple), #EC4899);
+        }
+
+        .pet-quality-badge.beast {
+            background: linear-gradient(135deg, var(--warning), var(--error));
+        }
+
+        /* 宠物信息 */
+        .pet-info {
+            position: relative;
+            z-index: 1;
+        }
+
+        .pet-name {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 4px;
+        }
+
+        .pet-level {
+            font-size: 15px;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .pet-level strong {
+            color: var(--warning);
+            font-size: 18px;
+        }
+
+        /* 经验条 */
+        .exp-bar {
+            margin-bottom: 20px;
+        }
+
+        .exp-bar-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .exp-bar-track {
+            height: 10px;
+            background: rgba(0,0,0,0.1);
+            border-radius: var(--radius-full);
+            overflow: hidden;
+        }
+
+        .exp-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--warning), var(--error));
+            border-radius: var(--radius-full);
+            transition: width 0.5s ease;
+        }
+
+        /* 属性网格 */
+        .pet-attrs {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .pet-attr {
+            background: white;
+            border-radius: var(--radius);
+            padding: 10px;
+            text-align: center;
+        }
+
+        .pet-attr-icon {
+            font-size: 18px;
+            margin-bottom: 4px;
+        }
+
+        .pet-attr-value {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .pet-attr-label {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* 宠物状态 */
+        .pet-status {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: white;
+            padding: 12px 16px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .status-icon {
+            font-size: 20px;
+        }
+
+        .status-info {
+            flex: 1;
+        }
+
+        .status-label {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .status-value {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .status-bar {
+            width: 60px;
+            height: 6px;
+            background: #E2E8F0;
+            border-radius: var(--radius-full);
+            overflow: hidden;
+        }
+
+        .status-bar-fill {
+            height: 100%;
+            border-radius: var(--radius-full);
+        }
+
+        .status-bar-fill.green { background: var(--success); }
+        .status-bar-fill.yellow { background: var(--warning); }
+        .status-bar-fill.red { background: var(--error); }
+
+        /* 操作按钮 */
+        .pet-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: var(--radius);
+            font-size: 15px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            box-shadow: var(--shadow-blue);
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #D97706;
+            box-shadow: var(--shadow-orange);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--text-dark);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-warm);
+        }
+
+        /* ===== 养成进度 ===== */
+        .cultivate-section {
+            background: var(--bg-white);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            padding: 24px;
+            margin-bottom: 32px;
+        }
+
+        .cultivate-tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 24px;
+            background: var(--bg-warm);
+            padding: 4px;
+            border-radius: var(--radius);
+            width: fit-content;
+        }
+
+        .cultivate-tab {
+            padding: 8px 20px;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-muted);
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .cultivate-tab:hover {
+            color: var(--text-dark);
+        }
+
+        .cultivate-tab.active {
+            background: white;
+            color: var(--primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .cultivate-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .cultivate-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .cultivate-card {
+            background: var(--bg);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            text-align: center;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .cultivate-card:hover {
+            background: var(--primary-bg);
+        }
+
+        .cultivate-card.completed {
+            background: var(--success-bg);
+        }
+
+        .cultivate-card.locked {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .cultivate-icon {
+            width: 56px;
+            height: 56px;
+            margin: 0 auto 12px;
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+
+        .cultivate-card.refine .cultivate-icon { background: var(--primary-bg); color: var(--primary); }
+        .cultivate-card.enhance .cultivate-icon { background: var(--warning-bg); color: var(--warning); }
+        .cultivate-card.dianhua .cultivate-icon { background: var(--purple-bg); color: var(--purple); }
+        .cultivate-card.yuhua .cultivate-icon { background: var(--orange-bg); color: var(--orange); }
+        .cultivate-card.evolve .cultivate-icon { background: var(--success-bg); color: var(--success); }
+        .cultivate-card.huanhua .cultivate-icon { background: #FCE7F3; color: #EC4899; }
+
+        .cultivate-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 4px;
+        }
+
+        .cultivate-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        .cultivate-progress {
+            height: 6px;
+            background: var(--border);
+            border-radius: var(--radius-full);
+            overflow: hidden;
+        }
+
+        .cultivate-progress-fill {
+            height: 100%;
+            background: var(--primary);
+            border-radius: var(--radius-full);
+        }
+
+        .cultivate-card.completed .cultivate-progress-fill {
+            background: var(--success);
+        }
+
+        /* ===== 宠物背包 ===== */
+        .pet-bag-section {
+            margin-bottom: 32px;
+        }
+
+        .pet-bag-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .pet-bag-card {
+            background: var(--bg-white);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .pet-bag-card:hover {
+            border-color: var(--primary);
+            box-shadow: var(--shadow-md);
+        }
+
+        .pet-bag-card.active {
+            border-color: var(--primary);
+            background: var(--primary-bg);
+        }
+
+        .pet-bag-avatar {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 12px;
+            background: var(--bg-warm);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+        }
+
+        .pet-bag-card.active .pet-bag-avatar {
+            background: white;
+            box-shadow: var(--shadow-md);
+        }
+
+        .pet-bag-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 4px;
+        }
+
+        .pet-bag-level {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .pet-bag-status {
+            margin-top: 8px;
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: var(--radius-full);
+            display: inline-block;
+        }
+
+        .pet-bag-status.battle {
+            background: var(--success-bg);
+            color: var(--success);
+        }
+
+        .pet-bag-status.standby {
+            background: var(--primary-bg);
+            color: var(--primary);
+        }
+
+        .pet-bag-status.rest {
+            background: var(--bg-warm);
+            color: var(--text-muted);
+        }
+
+        /* ===== 宠物图鉴 ===== */
+        .handbook-section {
+            background: var(--bg-white);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            padding: 24px;
+            margin-bottom: 32px;
+        }
+
+        .handbook-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+
+        .handbook-tab {
+            padding: 8px 16px;
+            border-radius: var(--radius);
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-muted);
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+
+        .handbook-tab:hover {
+            background: var(--bg-warm);
+        }
+
+        .handbook-tab.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .handbook-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 16px;
+        }
+
+        .handbook-item {
+            background: var(--bg);
+            border-radius: var(--radius);
+            padding: 16px;
+            text-align: center;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .handbook-item:hover {
+            background: var(--primary-bg);
+        }
+
+        .handbook-item.locked {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .handbook-item.unlocked {
+            border: 1px solid var(--success);
+        }
+
+        .handbook-avatar {
+            font-size: 48px;
+            margin-bottom: 8px;
+        }
+
+        .handbook-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 4px;
+        }
+
+        .handbook-quality {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: var(--radius-full);
+            display: inline-block;
+        }
+
+        .handbook-quality.common { background: var(--bg-warm); color: var(--text-muted); }
+        .handbook-quality.baby { background: var(--success-bg); color: var(--success); }
+        .handbook-quality.mutant { background: var(--purple-bg); color: var(--purple); }
+        .handbook-quality.beast { background: var(--warning-bg); color: var(--warning); }
+
+        .handbook-lock {
+            font-size: 24px;
+            color: var(--text-muted);
+        }
+
+        /* ===== 宠物详情弹窗 ===== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 24px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg-white);
+            border-radius: var(--radius-xl);
+            width: 100%;
+            max-width: 500px;
+            overflow: hidden;
+        }
+
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .modal-close {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius);
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 20px;
+            color: var(--text-muted);
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        /* ===== 移动端响应 ===== */
+        @media (max-width: 1024px) {
+            .current-pet-card {
+                grid-template-columns: auto 1fr;
+            }
+
+            .pet-status {
+                grid-column: 1 / -1;
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            .pet-actions {
+                flex-direction: row;
+            }
+
+            .pet-attrs {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .navbar-menu {
+                display: none;
+            }
+
+            .page-container {
+                padding: 16px;
+            }
+
+            .current-pet-card {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .pet-avatar {
+                width: 100px;
+                height: 100px;
+                font-size: 60px;
+            }
+
+            /* 移动端底部 TabBar */
+            .tabbar { display: flex; }
+            .page-container { padding-bottom: 80px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <a href="student-home.html" class="navbar-brand">
+            <div class="navbar-brand-icon">📚</div>
+            <span>伴学网</span>
+        </a>
+
+        <div class="navbar-menu">
+            <a href="student-home.html" class="nav-link">🏠 学习首页</a>
+            <a href="practice.html" class="nav-link">📝 题库</a>
+            <a href="pet-center.html" class="nav-link active">🐹 宠物</a>
+            <a href="profile.html" class="nav-link">👤 个人中心</a>
+        </div>
+
+        <div class="navbar-actions">
+            <button class="navbar-icon-btn">🔔</button>
+            <div class="user-avatar">林</div>
+        </div>
+    </nav>
+
+    <!-- 页面内容 -->
+    <div class="page-container">
+        <!-- 页面标题 -->
+        <div class="page-header">
+            <h1 class="page-title">
+                <span class="page-title-icon">🐾</span>
+                宠物中心
+            </h1>
+            <p class="page-subtitle">你的学习伙伴，陪伴你一起成长！</p>
+        </div>
+
+        <!-- 当前参战宠物 -->
+        <div class="current-pet-section">
+            <div class="section-header">
+                <h2 class="section-title">⭐ 当前参战宠物</h2>
+                <a href="#" class="section-action" style="font-size:14px; color:var(--primary); text-decoration:none;">查看全部 →</a>
+            </div>
+
+            <div class="current-pet-card">
+                <div class="pet-avatar-container">
+                    <div class="pet-avatar">🐭</div>
+                    <span class="pet-quality-badge mutant">变异</span>
+                </div>
+
+                <div class="pet-info">
+                    <h2 class="pet-name">学渣鼠</h2>
+                    <p class="pet-level">Lv.15 · <strong>经验 1700/2000</strong></p>
+
+                    <div class="exp-bar">
+                        <div class="exp-bar-header">
+                            <span>升级还需 300 经验</span>
+                            <span>85%</span>
+                        </div>
+                        <div class="exp-bar-track">
+                            <div class="exp-bar-fill" style="width: 85%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="pet-attrs">
+                        <div class="pet-attr">
+                            <div class="pet-attr-icon">❤️</div>
+                            <div class="pet-attr-value">30</div>
+                            <div class="pet-attr-label">体质</div>
+                        </div>
+                        <div class="pet-attr">
+                            <div class="pet-attr-icon">🧠</div>
+                            <div class="pet-attr-value">35</div>
+                            <div class="pet-attr-label">灵力</div>
+                        </div>
+                        <div class="pet-attr">
+                            <div class="pet-attr-icon">💪</div>
+                            <div class="pet-attr-value">25</div>
+                            <div class="pet-attr-label">力量</div>
+                        </div>
+                        <div class="pet-attr">
+                            <div class="pet-attr-icon">⚡</div>
+                            <div class="pet-attr-value">28</div>
+                            <div class="pet-attr-label">敏捷</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pet-status">
+                    <div class="status-item">
+                        <span class="status-icon">💕</span>
+                        <div class="status-info">
+                            <div class="status-label">亲密</div>
+                            <div class="status-value">12,500</div>
+                        </div>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-icon">🔥</span>
+                        <div class="status-info">
+                            <div class="status-label">武学</div>
+                            <div class="status-value">Lv.5</div>
+                        </div>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-icon">⏰</span>
+                        <div class="status-info">
+                            <div class="status-label">寿命</div>
+                            <div class="status-value">100/100</div>
+                        </div>
+                        <div class="status-bar">
+                            <div class="status-bar-fill green" style="width: 100%;"></div>
+                        </div>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-icon">💚</span>
+                        <div class="status-info">
+                            <div class="status-label">忠诚</div>
+                            <div class="status-value">95/100</div>
+                        </div>
+                        <div class="status-bar">
+                            <div class="status-bar-fill green" style="width: 95%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="pet-actions">
+                        <button class="btn btn-primary">✏️ 升级</button>
+                        <button class="btn btn-warning">❤️ 喂养</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 养成进度 -->
+        <div class="cultivate-section">
+            <div class="section-header">
+                <h2 class="section-title">🎯 养成进度</h2>
+            </div>
+
+            <div class="cultivate-tabs">
+                <button class="cultivate-tab active">全部</button>
+                <button class="cultivate-tab">洗炼</button>
+                <button class="cultivate-tab">强化</button>
+                <button class="cultivate-tab">点化</button>
+                <button class="cultivate-tab">羽化</button>
+                <button class="cultivate-tab">进化</button>
+            </div>
+
+            <div class="cultivate-grid">
+                <div class="cultivate-card completed">
+                    <div class="cultivate-icon">🔄</div>
+                    <div class="cultivate-name">洗炼</div>
+                    <div class="cultivate-desc">重置基础成长值</div>
+                    <div class="cultivate-progress">
+                        <div class="cultivate-progress-fill" style="width: 100%;"></div>
+                    </div>
+                </div>
+
+                <div class="cultivate-card">
+                    <div class="cultivate-icon">⚔️</div>
+                    <div class="cultivate-name">强化</div>
+                    <div class="cultivate-desc">提升攻击成长 50%</div>
+                    <div class="cultivate-progress">
+                        <div class="cultivate-progress-fill" style="width: 50%;"></div>
+                    </div>
+                </div>
+
+                <div class="cultivate-card">
+                    <div class="cultivate-icon">✨</div>
+                    <div class="cultivate-name">点化</div>
+                    <div class="cultivate-desc">基础成长 +30%</div>
+                    <div class="cultivate-progress">
+                        <div class="cultivate-progress-fill" style="width: 75%;"></div>
+                    </div>
+                </div>
+
+                <div class="cultivate-card locked">
+                    <div class="cultivate-icon">🔒</div>
+                    <div class="cultivate-name">羽化</div>
+                    <div class="cultivate-desc">需点化完成后解锁</div>
+                    <div class="cultivate-progress">
+                        <div class="cultivate-progress-fill" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <div class="cultivate-card locked">
+                    <div class="cultivate-icon">🦋</div>
+                    <div class="cultivate-name">进化</div>
+                    <div class="cultivate-desc">继承高等级成长</div>
+                    <div class="cultivate-progress">
+                        <div class="cultivate-progress-fill" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <div class="cultivate-card locked">
+                    <div class="cultivate-icon">💫</div>
+                    <div class="cultivate-name">幻化</div>
+                    <div class="cultivate-desc">满属性突破上限</div>
+                    <div class="cultivate-progress">
+                        <div class="cultivate-progress-fill" style="width: 0%;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 宠物背包 -->
+        <div class="pet-bag-section">
+            <div class="section-header">
+                <h2 class="section-title">🎒 宠物背包</h2>
+                <a href="#" class="section-action" style="font-size:14px; color:var(--primary); text-decoration:none;">共4只 →</a>
+            </div>
+
+            <div class="pet-bag-grid">
+                <div class="pet-bag-card active">
+                    <div class="pet-bag-avatar">🐭</div>
+                    <div class="pet-bag-name">学渣鼠</div>
+                    <div class="pet-bag-level">Lv.15 · 变异</div>
+                    <span class="pet-bag-status battle">参战中</span>
+                </div>
+
+                <div class="pet-bag-card">
+                    <div class="pet-bag-avatar">🐢</div>
+                    <div class="pet-bag-name">记忆龟</div>
+                    <div class="pet-bag-level">Lv.10 · 宝宝</div>
+                    <span class="pet-bag-status standby">待命</span>
+                </div>
+
+                <div class="pet-bag-card">
+                    <div class="pet-bag-avatar">🦊</div>
+                    <div class="pet-bag-name">元认知狐</div>
+                    <div class="pet-bag-level">Lv.5 · 普通</div>
+                    <span class="pet-bag-status rest">休息</span>
+                </div>
+
+                <div class="pet-bag-card">
+                    <div class="pet-bag-avatar">🐺</div>
+                    <div class="pet-bag-name">学业狼</div>
+                    <div class="pet-bag-level">Lv.20 · 变异</div>
+                    <span class="pet-bag-status standby">待命</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 宠物图鉴 -->
+        <div class="handbook-section">
+            <div class="section-header">
+                <h2 class="section-title">📖 宠物图鉴</h2>
+                <span style="font-size:14px; color:var(--text-muted);">已解锁 12/30</span>
+            </div>
+
+            <div class="handbook-tabs">
+                <button class="handbook-tab active">全部</button>
+                <button class="handbook-tab">学习类</button>
+                <button class="handbook-tab">能力类</button>
+                <button class="handbook-tab">特殊类</button>
+            </div>
+
+            <div class="handbook-grid">
+                <div class="handbook-item unlocked">
+                    <div class="handbook-avatar">🐭</div>
+                    <div class="handbook-name">学渣鼠</div>
+                    <span class="handbook-quality mutant">变异</span>
+                </div>
+
+                <div class="handbook-item unlocked">
+                    <div class="handbook-avatar">🐢</div>
+                    <div class="handbook-name">记忆龟</div>
+                    <span class="handbook-quality baby">宝宝</span>
+                </div>
+
+                <div class="handbook-item unlocked">
+                    <div class="handbook-avatar">🦊</div>
+                    <div class="handbook-name">元认知狐</div>
+                    <span class="handbook-quality common">普通</span>
+                </div>
+
+                <div class="handbook-item unlocked">
+                    <div class="handbook-avatar">🐺</div>
+                    <div class="handbook-name">学业狼</div>
+                    <span class="handbook-quality mutant">变异</span>
+                </div>
+
+                <div class="handbook-item unlocked">
+                    <div class="handbook-avatar">📚</div>
+                    <div class="handbook-name">文曲星</div>
+                    <span class="handbook-quality beast">神兽</span>
+                </div>
+
+                <div class="handbook-item unlocked">
+                    <div class="handbook-avatar">🔢</div>
+                    <div class="handbook-name">算圣</div>
+                    <span class="handbook-quality beast">神兽</span>
+                </div>
+
+                <div class="handbook-item locked">
+                    <div class="handbook-avatar"><span class="handbook-lock">🔒</span></div>
+                    <div class="handbook-name">学神凤</div>
+                    <span class="handbook-quality beast">仙元</span>
+                </div>
+
+                <div class="handbook-item locked">
+                    <div class="handbook-avatar"><span class="handbook-lock">🔒</span></div>
+                    <div class="handbook-name">状元龙</div>
+                    <span class="handbook-quality beast">元灵</span>
+                </div>
+
+                <div class="handbook-item locked">
+                    <div class="handbook-avatar"><span class="handbook-lock">🔒</span></div>
+                    <div class="handbook-name">物尊</div>
+                    <span class="handbook-quality beast">神兽</span>
+                </div>
+
+                <div class="handbook-item locked">
+                    <div class="handbook-avatar"><span class="handbook-lock">🔒</span></div>
+                    <div class="handbook-name">化仙</div>
+                    <span class="handbook-quality mutant">变异</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 宠物详情弹窗 -->
+    <div class="modal-overlay" id="petModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">🐭 学渣鼠详情</h3>
+                <button class="modal-close" onclick="closeModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div style="text-align:center; margin-bottom:20px;">
+                    <div class="pet-avatar" style="width:100px; height:100px; font-size:60px; margin:0 auto;">🐭</div>
+                    <div style="margin-top:12px;">
+                        <span class="pet-quality-badge mutant">变异</span>
+                    </div>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                    <div style="background:var(--bg); padding:12px; border-radius:var(--radius);">
+                        <div style="font-size:12px; color:var(--text-muted);">等级</div>
+                        <div style="font-size:20px; font-weight:700; color:var(--text-dark);">Lv.15</div>
+                    </div>
+                    <div style="background:var(--bg); padding:12px; border-radius:var(--radius);">
+                        <div style="font-size:12px; color:var(--text-muted);">经验</div>
+                        <div style="font-size:20px; font-weight:700; color:var(--warning);">1700/2000</div>
+                    </div>
+                    <div style="background:var(--bg); padding:12px; border-radius:var(--radius);">
+                        <div style="font-size:12px; color:var(--text-muted);">亲密</div>
+                        <div style="font-size:20px; font-weight:700; color:var(--text-dark);">12,500</div>
+                    </div>
+                    <div style="background:var(--bg); padding:12px; border-radius:var(--radius);">
+                        <div style="font-size:12px; color:var(--text-muted);">武学</div>
+                        <div style="font-size:20px; font-weight:700; color:var(--text-dark);">Lv.5</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal()">取消</button>
+                <button class="btn btn-primary">设为参战</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 显示弹窗
+        function showModal() {
+            document.getElementById('petModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // 关闭弹窗
+        function closeModal() {
+            document.getElementById('petModal').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // 点击宠物卡片显示详情
+        document.querySelectorAll('.pet-bag-card').forEach(card => {
+            card.addEventListener('click', showModal);
+        });
+
+        // ESC 关闭弹窗
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+
+        // 图鉴项目点击
+        document.querySelectorAll('.handbook-item:not(.locked)').forEach(item => {
+            item.addEventListener('click', showModal);
+        });
+    </script>
+
+    <!-- 底部 TabBar -->
+    <div class="tabbar">
+        <a href="student-home.html" class="tabbar-item">
+            <span class="tabbar-icon">🏠</span>
+            <span class="tabbar-label">首页</span>
+        </a>
+        <a href="practice.html" class="tabbar-item">
+            <span class="tabbar-icon">📝</span>
+            <span class="tabbar-label">题库</span>
+        </a>
+        <a href="pet-center.html" class="tabbar-item active">
+            <span class="tabbar-icon">🐹</span>
+            <span class="tabbar-label">宠物</span>
+        </a>
+        <a href="profile.html" class="tabbar-item">
+            <span class="tabbar-icon">👤</span>
+            <span class="tabbar-label">我的</span>
+        </a>
+    </div>
+</body>
+</html>

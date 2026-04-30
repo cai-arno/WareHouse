@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>伴学网 - 学习中心</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* 主色 */
+            --primary: #2563EB;
+            --primary-dark: #1D4ED8;
+            --primary-light: #3B82F6;
+            --primary-bg: #EFF6FF;
+            
+            /* 辅助色 */
+            --success: #10B981;
+            --success-bg: #DCFCE7;
+            --warning: #F59E0B;
+            --warning-bg: #FEF3C7;
+            --error: #EF4444;
+            --error-bg: #FEE2E2;
+            --purple: #8B5CF6;
+            --purple-bg: #F3E8FF;
+            
+            /* 中性色 */
+            --text-dark: rgba(0,0,0,0.95);
+            --text-body: rgba(0,0,0,0.85);
+            --text-muted: #64748B;
+            --text-placeholder: #94A3B8;
+            --border: rgba(0,0,0,0.1);
+            --border-light: rgba(0,0,0,0.05);
+            --bg: #F8FAFC;
+            --bg-white: #FFFFFF;
+            --bg-warm: #F6F5F4;
+            
+            /* 字体 */
+            --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            
+            /* 阴影 */
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.06);
+            --shadow-lg: 0 10px 15px rgba(0,0,0,0.1);
+            --shadow-blue: 0 4px 14px rgba(37,99,235,0.25);
+            
+            /* 圆角 */
+            --radius-sm: 4px;
+            --radius: 8px;
+            --radius-lg: 12px;
+            --radius-xl: 16px;
+            --radius-full: 9999px;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text-body);
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        /* ===== 导航栏 ===== */
+        .navbar {
+            height: 64px;
+            background: var(--bg-white);
+            border-bottom: 1px solid var(--border);
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .navbar-brand-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--success) 100%);
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+        }
+
+        .navbar-menu {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .nav-link {
+            color: var(--text-muted);
+            font-size: 15px;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: var(--radius);
+            text-decoration: none;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-link:hover {
+            color: var(--text-dark);
+            background: var(--bg-warm);
+        }
+
+        .nav-link.active {
+            color: var(--primary);
+            background: var(--primary-bg);
+        }
+
+        .nav-link i {
+            font-size: 18px;
+        }
+
+        .navbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .navbar-icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius);
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .navbar-icon-btn:hover {
+            background: var(--bg-warm);
+            color: var(--text-dark);
+        }
+
+        .navbar-icon-btn .badge {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 8px;
+            height: 8px;
+            background: var(--error);
+            border-radius: 50%;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--purple) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* ===== 底部 TabBar ===== */
+        .tabbar {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            height: 60px;
+            background: var(--bg-white);
+            border-top: 1px solid var(--border);
+            display: flex;
+            z-index: 100;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+        .tabbar-item {
+            flex: 1;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            gap: 2px; text-decoration: none;
+            color: var(--text-muted);
+            transition: color 0.2s;
+        }
+        .tabbar-item.active { color: var(--primary); }
+        .tabbar-icon { font-size: 22px; }
+        .tabbar-label { font-size: 11px; font-weight: 500; }
+
+        /* ===== 页面容器 ===== */
+        .page-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        /* ===== 欢迎区域 ===== */
+        .welcome-section {
+            background: linear-gradient(135deg, var(--primary) 0%, #1D4ED8 50%, var(--purple) 100%);
+            border-radius: var(--radius-xl);
+            padding: 32px;
+            color: white;
+            margin-bottom: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 400px;
+            height: 400px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+        }
+
+        .welcome-section::after {
+            content: '';
+            position: absolute;
+            bottom: -30%;
+            left: -10%;
+            width: 300px;
+            height: 300px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 50%;
+        }
+
+        .welcome-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .welcome-greeting {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 4px;
+        }
+
+        .welcome-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .welcome-subtitle {
+            font-size: 16px;
+            opacity: 0.85;
+            margin-bottom: 24px;
+        }
+
+        .welcome-stats {
+            display: flex;
+            gap: 32px;
+            flex-wrap: wrap;
+        }
+
+        .welcome-stat {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .welcome-stat-icon {
+            width: 44px;
+            height: 44px;
+            background: rgba(255,255,255,0.2);
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .welcome-stat-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .welcome-stat-value {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .welcome-stat-label {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        /* ===== 今日任务 ===== */
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title i {
+            color: var(--primary);
+        }
+
+        .section-action {
+            font-size: 14px;
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .section-action:hover {
+            text-decoration: underline;
+        }
+
+        .task-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .task-card {
+            background: var(--bg-white);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            padding: 20px;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .task-card:hover {
+            border-color: var(--primary);
+            box-shadow: var(--shadow-md);
+        }
+
+        .task-card-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .task-subject {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: var(--radius-full);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .task-subject.math {
+            background: #DBEAFE;
+            color: #1D4ED8;
+        }
+
+        .task-subject.physics {
+            background: #FEF3C7;
+            color: #D97706;
+        }
+
+        .task-subject.chemistry {
+            background: #DCFCE7;
+            color: #16A34A;
+        }
+
+        .task-subject.chinese {
+            background: #FEE2E2;
+            color: #DC2626;
+        }
+
+        .task-subject.english {
+            background: #F3E8FF;
+            color: #9333EA;
+        }
+
+        .task-difficulty {
+            font-size: 12px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .task-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+        }
+
+        .task-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        .task-info span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .task-progress {
+            background: #E2E8F0;
+            height: 6px;
+            border-radius: var(--radius-full);
+            overflow: hidden;
+        }
+
+        .task-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--success));
+            border-radius: var(--radius-full);
+            transition: width 0.3s;
+        }
+
+        .task-progress-bar.warning {
+            background: linear-gradient(90deg, var(--warning), var(--error));
+        }
+
+        /* ===== 五项能力雷达图 ===== */
+        .ability-section {
+            background: var(--bg-white);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            padding: 24px;
+            margin-bottom: 32px;
+        }
+
+        .ability-grid {
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            gap: 24px;
+            align-items: center;
+        }
+
+        @media (max-width: 768px) {
+            .ability-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .ability-radar {
+            position: relative;
+            width: 200px;
+            height: 200px;
+        }
+
+        .ability-radar svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .ability-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .ability-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .ability-name {
+            width: 90px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+
+        .ability-bar {
+            flex: 1;
+            height: 10px;
+            background: #E2E8F0;
+            border-radius: var(--radius-full);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .ability-bar-fill {
+            height: 100%;
+            border-radius: var(--radius-full);
+            transition: width 0.5s ease;
+        }
+
+        .ability-bar-fill.knowledge { background: var(--primary); }
+        .ability-bar-fill.logic { background: var(--warning); }
+        .ability-bar-fill.memory { background: var(--success); }
+        .ability-bar-fill.exam { background: var(--purple); }
+        .ability-bar-fill.meta { background: #EC4899; }
+
+        .ability-value {
+            width: 45px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-dark);
+            text-align: right;
+        }
+
+        /* ===== 快速入口 ===== */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .quick-action {
+            background: var(--bg-white);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .quick-action:hover {
+            border-color: var(--primary);
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .quick-action-icon {
+            width: 56px;
+            height: 56px;
+            margin: 0 auto 12px;
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+
+        .quick-action-icon.blue { background: var(--primary-bg); color: var(--primary); }
+        .quick-action-icon.green { background: var(--success-bg); color: var(--success); }
+        .quick-action-icon.orange { background: var(--warning-bg); color: var(--warning); }
+        .quick-action-icon.purple { background: var(--purple-bg); color: var(--purple); }
+        .quick-action-icon.red { background: var(--error-bg); color: var(--error); }
+
+        .quick-action-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 4px;
+        }
+
+        .quick-action-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* ===== 宠物小窝 ===== */
+        .pet-mini {
+            background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            margin-bottom: 32px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .pet-mini:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .pet-mini-avatar {
+            width: 72px;
+            height: 72px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 44px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .pet-mini-info {
+            flex: 1;
+        }
+
+        .pet-mini-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 4px;
+        }
+
+        .pet-mini-level {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .pet-mini-exp {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pet-mini-exp-bar {
+            flex: 1;
+            height: 6px;
+            background: rgba(0,0,0,0.1);
+            border-radius: var(--radius-full);
+            overflow: hidden;
+        }
+
+        .pet-mini-exp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--warning), #EF4444);
+            border-radius: var(--radius-full);
+        }
+
+        .pet-mini-exp-text {
+            font-size: 12px;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        .pet-mini-action {
+            background: white;
+            border: none;
+            border-radius: var(--radius);
+            padding: 10px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--warning);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* ===== 排行榜入口 ===== */
+        .rank-section {
+            background: var(--bg-white);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            padding: 24px;
+            margin-bottom: 32px;
+        }
+
+        .rank-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .rank-tab {
+            padding: 8px 16px;
+            border-radius: var(--radius);
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-muted);
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .rank-tab:hover {
+            background: var(--bg-warm);
+        }
+
+        .rank-tab.active {
+            background: var(--primary-bg);
+            color: var(--primary);
+        }
+
+        .rank-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .rank-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: var(--radius);
+            transition: background 0.2s;
+        }
+
+        .rank-item:hover {
+            background: var(--bg-warm);
+        }
+
+        .rank-item.top-3 {
+            background: var(--warning-bg);
+        }
+
+        .rank-position {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 700;
+            background: var(--bg-warm);
+            color: var(--text-muted);
+        }
+
+        .rank-item.top-3 .rank-position {
+            background: var(--warning);
+            color: white;
+        }
+
+        .rank-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--purple));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .rank-info {
+            flex: 1;
+        }
+
+        .rank-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .rank-school {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .rank-score {
+            text-align: right;
+        }
+
+        .rank-score-value {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .rank-score-label {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* ===== 底部 ===== */
+        .footer {
+            text-align: center;
+            padding: 24px;
+            color: var(--text-muted);
+            font-size: 13px;
+            border-top: 1px solid var(--border);
+            margin-top: 32px;
+        }
+
+        /* ===== 移动端响应 ===== */
+        @media (max-width: 768px) {
+            .navbar-menu {
+                display: none;
+            }
+
+            .page-container {
+                padding: 16px;
+            }
+
+            .welcome-section {
+                padding: 24px;
+            }
+
+            .welcome-title {
+                font-size: 22px;
+            }
+
+            .welcome-stats {
+                gap: 16px;
+            }
+
+            .task-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .quick-actions {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 12px;
+            }
+
+            .quick-action {
+                padding: 16px 8px;
+            }
+
+            .quick-action-icon {
+                width: 48px;
+                height: 48px;
+                font-size: 24px;
+            }
+
+            .pet-mini {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            /* 移动端底部 TabBar */
+            .tabbar {
+                display: flex;
+            }
+            .page-container {
+                padding-bottom: 80px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <a href="student-home.html" class="navbar-brand">
+            <div class="navbar-brand-icon">📚</div>
+            <span>伴学网</span>
+        </a>
+
+        <div class="navbar-menu">
+            <a href="student-home.html" class="nav-link active">🏠 学习首页</a>
+            <a href="practice.html" class="nav-link">📝 题库</a>
+            <a href="pet-center.html" class="nav-link">🐹 宠物</a>
+            <a href="achievement.html" class="nav-link">🏆 成就</a>
+        </div>
+
+        <div class="navbar-actions">
+            <button class="navbar-icon-btn">🔍</button>
+            <button class="navbar-icon-btn">🔔<span class="badge"></span></button>
+            <div class="user-avatar">林</div>
+        </div>
+    </nav>
+
+    <!-- 页面内容 -->
+    <div class="page-container">
+        <!-- 欢迎区域 -->
+        <div class="welcome-section">
+            <div class="welcome-content">
+                <div class="welcome-greeting">下午好</div>
+                <h1 class="welcome-title">林小明同学 👋</h1>
+                <p class="welcome-subtitle">今天是学习的好日子，继续保持加油！🔥</p>
+                
+                <div class="welcome-stats">
+                    <div class="welcome-stat">
+                        <div class="welcome-stat-icon">📚</div>
+                        <div class="welcome-stat-info">
+                            <span class="welcome-stat-value">1,280</span>
+                            <span class="welcome-stat-label">累计做题</span>
+                        </div>
+                    </div>
+                    <div class="welcome-stat">
+                        <div class="welcome-stat-icon">🔥</div>
+                        <div class="welcome-stat-info">
+                            <span class="welcome-stat-value">7天</span>
+                            <span class="welcome-stat-label">连续学习</span>
+                        </div>
+                    </div>
+                    <div class="welcome-stat">
+                        <div class="welcome-stat-icon">⭐</div>
+                        <div class="welcome-stat-info">
+                            <span class="welcome-stat-value">Lv.12</span>
+                            <span class="welcome-stat-label">学习等级</span>
+                        </div>
+                    </div>
+                    <div class="welcome-stat">
+                        <div class="welcome-stat-icon">🏆</div>
+                        <div class="welcome-stat-info">
+                            <span class="welcome-stat-value">第23名</span>
+                            <span class="welcome-stat-label">班级排名</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 宠物小窝 -->
+        <div class="pet-mini">
+            <div class="pet-mini-avatar">🐭</div>
+            <div class="pet-mini-info">
+                <div class="pet-mini-name">学渣鼠 · 变异</div>
+                <div class="pet-mini-level">Lv.15 · 经验 1700/2000</div>
+                <div class="pet-mini-exp">
+                    <div class="pet-mini-exp-bar">
+                        <div class="pet-mini-exp-fill" style="width: 85%;"></div>
+                    </div>
+                    <span class="pet-mini-exp-text">还差300经验升级</span>
+                </div>
+            </div>
+            <button class="pet-mini-action">🐹 宠物中心</button>
+        </div>
+
+        <!-- 快速入口 -->
+        <div class="quick-actions">
+            <a href="#" class="quick-action">
+                <div class="quick-action-icon blue">📝</div>
+                <div class="quick-action-title">做作业</div>
+                <div class="quick-action-desc">今日3个任务</div>
+            </a>
+            <a href="#" class="quick-action">
+                <div class="quick-action-icon green">📖</div>
+                <div class="quick-action-title">背单词</div>
+                <div class="quick-action-desc">待复习50个</div>
+            </a>
+            <a href="#" class="quick-action">
+                <div class="quick-action-icon orange">🔁</div>
+                <div class="quick-action-title">错题本</div>
+                <div class="quick-action-desc">待复习15题</div>
+            </a>
+            <a href="#" class="quick-action">
+                <div class="quick-action-icon purple">⏰</div>
+                <div class="quick-action-title">考试安排</div>
+                <div class="quick-action-desc">期中倒计时15天</div>
+            </a>
+            <a href="#" class="quick-action">
+                <div class="quick-action-icon red">🎯</div>
+                <div class="quick-action-title">能力诊断</div>
+                <div class="quick-action-desc">了解你的实力</div>
+            </a>
+        </div>
+
+        <!-- 五项能力 -->
+        <div class="ability-section">
+            <div class="section-header">
+                <h2 class="section-title">⭐ 五项能力评估</h2>
+                <a href="#" class="section-action">查看详情 →</a>
+            </div>
+            
+            <div class="ability-grid">
+                <div class="ability-radar">
+                    <svg viewBox="0 0 200 200">
+                        <!-- 背景五边形 -->
+                        <polygon points="100,20 180,75 155,165 45,165 20,75" fill="none" stroke="#E2E8F0" stroke-width="1"/>
+                        <polygon points="100,40 160,85 140,150 60,150 40,85" fill="none" stroke="#E2E8F0" stroke-width="1"/>
+                        <polygon points="100,60 140,95 125,135 75,135 60,95" fill="none" stroke="#E2E8F0" stroke-width="1"/>
+                        <polygon points="100,80 120,105 110,120 90,120 80,105" fill="none" stroke="#E2E8F0" stroke-width="1"/>
+                        
+                        <!-- 数据五边形 -->
+                        <polygon points="100,35 155,80 135,155 50,150 30,85" fill="rgba(37,99,235,0.2)" stroke="#2563EB" stroke-width="2"/>
+                        
+                        <!-- 中心点 -->
+                        <circle cx="100" cy="100" r="3" fill="#2563EB"/>
+                    </svg>
+                </div>
+                
+                <div class="ability-list">
+                    <div class="ability-item">
+                        <span class="ability-name">知识提取力</span>
+                        <div class="ability-bar">
+                            <div class="ability-bar-fill knowledge" style="width: 72%;"></div>
+                        </div>
+                        <span class="ability-value">72%</span>
+                    </div>
+                    <div class="ability-item">
+                        <span class="ability-name">逻辑分析力</span>
+                        <div class="ability-bar">
+                            <div class="ability-bar-fill logic" style="width: 65%;"></div>
+                        </div>
+                        <span class="ability-value">65%</span>
+                    </div>
+                    <div class="ability-item">
+                        <span class="ability-name">记忆保持力</span>
+                        <div class="ability-bar">
+                            <div class="ability-bar-fill memory" style="width: 58%;"></div>
+                        </div>
+                        <span class="ability-value">58%</span>
+                    </div>
+                    <div class="ability-item">
+                        <span class="ability-name">应试抗压力</span>
+                        <div class="ability-bar">
+                            <div class="ability-bar-fill exam" style="width: 78%;"></div>
+                        </div>
+                        <span class="ability-value">78%</span>
+                    </div>
+                    <div class="ability-item">
+                        <span class="ability-name">元认知力</span>
+                        <div class="ability-bar">
+                            <div class="ability-bar-fill meta" style="width: 45%;"></div>
+                        </div>
+                        <span class="ability-value">45%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 今日任务 -->
+        <div class="section-header">
+            <h2 class="section-title">
+                📋 今日任务
+            </h2>
+            <a href="#" class="section-action">查看全部 →</a>
+        </div>
+
+        <div class="task-grid">
+            <div class="task-card">
+                <div class="task-card-header">
+                    <span class="task-subject math">📐 数学</span>
+                    <span class="task-difficulty">⭐⭐⭐</span>
+                </div>
+                <h3 class="task-title">二次函数专项练习</h3>
+                <div class="task-info">
+                    <span>⏱️ 限时45分钟</span>
+                    <span>✅ 10题</span>
+                </div>
+                <div class="task-progress">
+                    <div class="task-progress-bar" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <div class="task-card">
+                <div class="task-card-header">
+                    <span class="task-subject physics">⚡ 物理</span>
+                    <span class="task-difficulty">⭐⭐</span>
+                </div>
+                <h3 class="task-title">力学基础巩固</h3>
+                <div class="task-info">
+                    <span>⏱️ 限时30分钟</span>
+                    <span>✅ 8题</span>
+                </div>
+                <div class="task-progress">
+                    <div class="task-progress-bar" style="width: 60%;"></div>
+                </div>
+            </div>
+
+            <div class="task-card">
+                <div class="task-card-header">
+                    <span class="task-subject chemistry">🧪 化学</span>
+                    <span class="task-difficulty">⭐⭐⭐</span>
+                </div>
+                <h3 class="task-title">化学反应类型练习</h3>
+                <div class="task-info">
+                    <span>⏱️ 限时40分钟</span>
+                    <span>✅ 12题</span>
+                </div>
+                <div class="task-progress">
+                    <div class="task-progress-bar" style="width: 30%;"></div>
+                </div>
+            </div>
+
+            <div class="task-card">
+                <div class="task-card-header">
+                    <span class="task-subject chinese">📝 语文</span>
+                    <span class="task-difficulty">⭐</span>
+                </div>
+                <h3 class="task-title">古诗词默写</h3>
+                <div class="task-info">
+                    <span>⏱️ 限时20分钟</span>
+                    <span>✅ 15题</span>
+                </div>
+                <div class="task-progress">
+                    <div class="task-progress-bar warning" style="width: 90%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 排行榜 -->
+        <div class="rank-section">
+            <div class="section-header">
+                <h2 class="section-title">
+                    🏆 学习排行榜
+                </h2>
+                <a href="#" class="section-action">我的排名：第23名 →</a>
+            </div>
+
+            <div class="rank-tabs">
+                <button class="rank-tab active">总榜</button>
+                <button class="rank-tab">周榜</button>
+                <button class="rank-tab">学科榜</button>
+            </div>
+
+            <div class="rank-list">
+                <div class="rank-item top-3">
+                    <div class="rank-position">🥇</div>
+                    <div class="rank-avatar">陈</div>
+                    <div class="rank-info">
+                        <div class="rank-name">陈思远</div>
+                        <div class="rank-school">初三(1)班</div>
+                    </div>
+                    <div class="rank-score">
+                        <div class="rank-score-value">12,580</div>
+                        <div class="rank-score-label">经验值</div>
+                    </div>
+                </div>
+
+                <div class="rank-item top-3">
+                    <div class="rank-position">🥈</div>
+                    <div class="rank-avatar" style="background: linear-gradient(135deg, #F59E0B, #EF4444);">王</div>
+                    <div class="rank-info">
+                        <div class="rank-name">王子豪</div>
+                        <div class="rank-school">初三(1)班</div>
+                    </div>
+                    <div class="rank-score">
+                        <div class="rank-score-value">11,230</div>
+                        <div class="rank-score-label">经验值</div>
+                    </div>
+                </div>
+
+                <div class="rank-item top-3">
+                    <div class="rank-position">🥉</div>
+                    <div class="rank-avatar" style="background: linear-gradient(135deg, #10B981, #059669);">李</div>
+                    <div class="rank-info">
+                        <div class="rank-name">李雨桐</div>
+                        <div class="rank-school">初三(2)班</div>
+                    </div>
+                    <div class="rank-score">
+                        <div class="rank-score-value">10,890</div>
+                        <div class="rank-score-label">经验值</div>
+                    </div>
+                </div>
+
+                <div class="rank-item">
+                    <div class="rank-position">4</div>
+                    <div class="rank-avatar">张</div>
+                    <div class="rank-info">
+                        <div class="rank-name">张浩然</div>
+                        <div class="rank-school">初三(1)班</div>
+                    </div>
+                    <div class="rank-score">
+                        <div class="rank-score-value">9,560</div>
+                        <div class="rank-score-label">经验值</div>
+                    </div>
+                </div>
+
+                <div class="rank-item" style="background: var(--primary-bg);">
+                    <div class="rank-position" style="background: var(--primary); color: white;">23</div>
+                    <div class="rank-avatar">林</div>
+                    <div class="rank-info">
+                        <div class="rank-name">林小明</div>
+                        <div class="rank-school">初三(1)班 · 你</div>
+                    </div>
+                    <div class="rank-score">
+                        <div class="rank-score-value">6,780</div>
+                        <div class="rank-score-label">经验值</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部 TabBar（移动端） -->
+        <div class="tabbar">
+            <a href="student-home.html" class="tabbar-item active">
+                <span class="tabbar-icon">🏠</span>
+                <span class="tabbar-label">首页</span>
+            </a>
+            <a href="practice.html" class="tabbar-item">
+                <span class="tabbar-icon">📝</span>
+                <span class="tabbar-label">题库</span>
+            </a>
+            <a href="pet-center.html" class="tabbar-item">
+                <span class="tabbar-icon">🐹</span>
+                <span class="tabbar-label">宠物</span>
+            </a>
+            <a href="profile.html" class="tabbar-item">
+                <span class="tabbar-icon">👤</span>
+                <span class="tabbar-label">我的</span>
+            </a>
+        </div>
+
+        <!-- 底部 -->
+        <div class="footer">
+            © 2026 伴学网 · 让学习更有趣
+        </div>
+    </div>
+</body>
+</html>

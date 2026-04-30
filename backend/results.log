@@ -1,0 +1,54 @@
+# task-002b 验证结果
+# 验证时间: 2026-04-27 16:20 CST
+
+## 1. /me 接口 JWT 验证
+
+### 测试命令
+REGISTER_RESP=$(curl -s -X POST http://localhost:8888/api/v1/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"phone":"13900009999","password":"test999","role":"student"}')
+TOKEN=$(echo $REGISTER_RESP | python3 -c "import sys,json; print(json.load(sys.stdin)['access_token'])")
+curl -s http://localhost:8888/api/v1/auth/me -H "Authorization: Bearer $TOKEN"
+
+### 输出
+{"id":"444ae3ea-bc11-457b-b962-21f8ba67fc25","phone":"13900009999","role":"student","nickname":"用户9999","avatar_url":""}
+
+### 结论：✅ /me 接口正常，新用户 token 可直接获取用户信息
+
+## 2. seed_data.py 文件确认
+
+文件路径: /home/arno/Object/项目/伴学网/backend/seed_data.py
+语法检查: ✅ 通过（import 成功）
+内容包含:
+  - 2个测试用户（13800138000, 13900001111）
+  - 4个章节（数学九年级 x2，物理九年级 x1）
+  - 2道题目 + 4个选项
+
+注意：直接在已有数据的数据库运行会报 UniqueViolation（手机号已存在），
+这是预期行为——seed_data.py 适用于空白数据库重建。
+
+## 3. 数据库连接来源说明
+
+Docker 状态：
+- banxue_postgres (postgres:16) 运行中，端口 5432
+- banxue_redis (redis:7) 运行中，端口 6379
+
+数据库连接：localhost:5432 → Docker 容器 banxue_postgres
+
+连接配置（.env）：
+  POSTGRES_HOST=localhost
+  POSTGRES_DB=banxue
+  POSTGRES_USER=banxue
+  POSTGRES_PASSWORD=banxue_dev
+
+结论：✅ 数据库通过 Docker Compose 启动，运行在 Docker 网络中
+
+## 验证摘要
+
+| 检查项 | 状态 |
+|--------|------|
+| /me 接口新用户 token 验证 | ✅ |
+| seed_data.py 存在且语法正确 | ✅ |
+| Docker PostgreSQL 运行中 | ✅ |
+| Docker Redis 运行中 | ✅ |
+| JWT 格式（HS256 三段式） | ✅ |

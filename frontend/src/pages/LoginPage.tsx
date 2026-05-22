@@ -32,7 +32,7 @@ export default function LoginPage() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+        background: 'linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%)',
         padding: '1rem',
       }}
     >
@@ -40,13 +40,13 @@ export default function LoginPage() {
         style={{
           width: '100%',
           maxWidth: 400,
-          borderRadius: 16,
+          borderRadius: 'var(--radius-lg)',
           boxShadow: '0 20px 60px rgba(0,0,0,0.3)',
         }}
         styles={{ body: { padding: '2rem' } }}
       >
         <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-          <Title level={2} style={{ marginBottom: '0.5rem', color: '#667eea' }}>
+          <Title level={2} style={{ marginBottom: '0.5rem', color: 'var(--color-primary)' }}>
             伴学网
           </Title>
           <Text type="secondary">专注考试提分，让每个学生都能有好成绩</Text>
@@ -61,9 +61,10 @@ export default function LoginPage() {
         >
           <Form.Item
             name="phone"
+            validateTrigger="onBlur"
             rules={[
               { required: true, message: '请输入手机号' },
-              { pattern: /^1[3-9]\d{9}$/, message: '手机号格式不正确' },
+              { pattern: /^1[3-9]\d{9}$/, message: '手机号格式不正确（11位数字）' },
             ]}
           >
             <Input
@@ -75,6 +76,7 @@ export default function LoginPage() {
 
           <Form.Item
             name="password"
+            validateTrigger="onBlur"
             rules={[
               { required: true, message: '请输入密码' },
               { min: 6, message: '密码至少6位' },
@@ -95,8 +97,8 @@ export default function LoginPage() {
               style={{
                 height: 48,
                 fontSize: '1rem',
-                borderRadius: 8,
-                background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                borderRadius: 'var(--radius-md)',
+                background: 'linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%)',
                 border: 'none',
               }}
             >
@@ -110,7 +112,7 @@ export default function LoginPage() {
             没有账号？{' '}
             <Link
               to="/register"
-              style={{ color: '#667eea', fontWeight: 600 }}
+              style={{ color: 'var(--color-primary)', fontWeight: 600 }}
             >
               去注册
             </Link>

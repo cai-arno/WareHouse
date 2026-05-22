@@ -1,0 +1,153 @@
+/* =========================================
+   伴学网 Design Tokens - 设计规范
+   版本: v1.0 | 2026-05-12
+   ========================================= */
+
+:root {
+  /* ========== 色彩系统 ========== */
+  /* 主色 - 靛蓝 */
+  --color-primary: #4F46E5;
+  --color-primary-light: #6366f1;
+  --color-primary-dark: #4338ca;
+  --color-primary-bg: #EEF2FF;
+
+  /* 语义色 */
+  --color-success: #10B981;
+  --color-warning: #F59E0B;
+  --color-danger: #EF4444;
+  --color-info: #3B82F6;
+
+  /* 文字色阶 - 对比度符合 WCAG AA (4.5:1) */
+  --color-text-primary: rgba(0, 0, 0, 0.95);
+  --color-text-secondary: #475569;  /* 4.8:1 on white - 符合 AA */
+  --color-text-disabled: #94A3B8;
+  --color-text-inverse: #FFFFFF;
+
+  /* 背景色 */
+  --color-bg-page: #f0f0f0;
+  --color-bg-card: #FFFFFF;
+  --color-bg-hover: #F8FAFC;
+
+  /* 边框色 */
+  --color-border: rgba(0, 0, 0, 0.1);
+  --color-border-light: rgba(0, 0, 0, 0.05);
+
+  /* 科目色板 */
+  --color-subject-语文: #f97316;
+  --color-subject-数学: #3b82f6;
+  --color-subject-英语: #8b5cf6;
+  --color-subject-物理: #06b6d4;
+  --color-subject-化学: #22c55e;
+  --color-subject-道法: #ef4444;
+  --color-subject-历史: #eab308;
+
+  /* ========== 圆角系统 ========== */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+
+  /* ========== 间距系统 ========== */
+  --space-xs: 0.25rem;   /* 4px */
+  --space-sm: 0.5rem;    /* 8px */
+  --space-md: 1rem;      /* 16px */
+  --space-lg: 1.5rem;    /* 24px */
+  --space-xl: 2rem;      /* 32px */
+
+  /* ========== 阴影系统 ========== */
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+
+  /* ========== 过渡动画 ========== */
+  --transition-fast: 150ms ease;
+  --transition-normal: 200ms ease;
+  --transition-slow: 300ms ease;
+
+  /* ========== 字体 ========== */
+  --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* =========================================
+   公共样式类
+   ========================================= */
+
+/* 通用卡片 - 使用 CSS transition 实现 hover */
+.bx-card {
+  border-radius: var(--radius-lg);
+  transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+}
+
+.bx-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+}
+
+/* 科目卡片网格 - 响应式 */
+.bx-subject-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 1rem;
+}
+
+/* 按钮统一样式（配合 border-radius） */
+.bx-btn-primary {
+  border-radius: var(--radius-md) !important;
+  background: var(--color-primary) !important;
+  border: none !important;
+}
+
+.bx-btn-primary:hover {
+  background: var(--color-primary-dark) !important;
+}
+
+/* Header 基础样式 */
+.bx-header {
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.5rem;
+  box-shadow: var(--shadow-sm);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  flex-shrink: 0;
+}
+
+/* Logo 样式 */
+.bx-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.bx-logo-icon {
+  font-size: 1.5rem;
+}
+
+.bx-logo-text {
+  color: var(--color-primary);
+  margin: 0 !important;
+}
+
+/* 空状态样式 */
+.bx-empty {
+  text-align: center;
+  padding: 3rem 2rem;
+}
+
+.bx-empty-icon {
+  font-size: 4rem;
+  margin-bottom: 1rem;
+}
+
+.bx-empty-title {
+  color: #64748B;
+  margin: 0 0 0.5rem 0;
+}
+
+.bx-empty-desc {
+  color: #94A3B8;
+  font-size: 0.95rem;
+}

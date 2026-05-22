@@ -7,7 +7,7 @@ GET  /api/v1/pets/{id}/status  - 获取宠物状态
 from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import Session, select
 from app.models.pet import Pet
-from app.schemas.pet import PetOut, PetListOut, PetFeedRequest, PetFeedResponse
+from app.schemas.pet import PetOut, PetListOut, PetFeedRequest, PetFeedResponse, PetLevelOut, PetExchangeRequest, PetExchangeResponse
 from app.api.v1.auth import get_current_user_id
 from app.database import get_session
 
@@ -101,6 +101,27 @@ def get_pet_status(
         experience=pet.experience,
         level=pet.level,
         created_at=pet.created_at.isoformat() if pet.created_at else "",
+    )
+
+
+@router.get("/{pet_id}/level", response_model=PetLevelOut)
+def get_pet_level(
+    pet_id: str,
+    user_id: str = Depends(get_current_user_id),
+    session: Session = Depends(get_session),
+):
+    """获取宠物等级"""
+    pet = session.get(Pet, pet_id)
+    if not pet:
+        raise HTTPException(status_code=404, detail="宠物不存在")
+    if pet.user_id != user_id:
+        raise HTTPException(status_code=403, detail="无权访问")
+
+    return PetLevelOut(
+        pet_id=pet.id,
+        level=pet.level,
+        experience=pet.experience,
+        next_level_exp=100,
     )
 
 

@@ -1,0 +1,21 @@
+{
+  "task_id": "ui-test-2026-0512-001",
+  "assigned_to": "校符",
+  "action": "浏览器UI测试：测试伴学网登录和各核心页面",
+  "priority": "high",
+  "deadline": "2026-05-12T12:00:00+08:00",
+  "context": {
+    "frontend": "http://localhost:8085",
+    "backend": "http://localhost:8888",
+    "test_scope": [
+      "登录页面加载",
+      "用户登录流程",
+      "首页导航",
+      "练习中心页面",
+      "错题本页面",
+      "成就系统页面",
+      "学习报告页面"
+    ],
+    "expected_result": "所有页面正常加载，无console error"
+  }
+}

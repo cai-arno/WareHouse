@@ -9,7 +9,7 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - /home/arno/.openclaw/Object_Item/伴学网/data/postgres:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U banxue -d banxue"]
       interval: 5s
@@ -22,7 +22,7 @@ services:
     ports:
       - "6379:6379"
     volumes:
-      - redis_data:/data
+      - /home/arno/.openclaw/Object_Item/伴学网/data/redis:/data
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -55,7 +55,3 @@ services:
       - "8085:80"
     depends_on:
       - backend
-
-volumes:
-  postgres_data:
-  redis_data:

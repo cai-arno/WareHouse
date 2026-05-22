@@ -88,7 +88,7 @@ export default function PetsPage() {
   const getHungerColor = (hunger: number) => {
     if (hunger >= 60) return '#10B981'
     if (hunger >= 30) return '#F59E0B'
-    return '#EF4444'
+    return 'var(--color-danger)'
   }
 
   if (loading) {
@@ -121,13 +121,13 @@ export default function PetsPage() {
             </Button>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
               <span style={{ fontSize: '1.5rem' }}>🐾</span>
-              <Title level={4} style={{ margin: 0, color: '#2563EB' }}>我的宠物</Title>
+              <Title level={4} style={{ margin: 0, color: 'var(--color-info)' }}>我的宠物</Title>
             </div>
           </div>
         </Header>
 
         <Content style={{ maxWidth: 800, margin: '0 auto', padding: '1.5rem 1rem' }}>
-          <Card style={{ borderRadius: 16, textAlign: 'center' }} styles={{ body: { padding: '3rem 2rem' } }}>
+          <Card style={{ borderRadius: 'var(--radius-lg)', textAlign: 'center' }} styles={{ body: { padding: '3rem 2rem' } }}>
             <div style={{ fontSize: '4rem', marginBottom: '1rem' }}>🐾</div>
             <Title level={4} style={{ color: '#64748B', margin: '0 0 0.5rem 0' }}>还没有宠物</Title>
             <Text type="secondary" style={{ fontSize: '0.95rem' }}>
@@ -135,10 +135,10 @@ export default function PetsPage() {
             </Text>
             <div style={{ marginTop: '2rem' }}>
               <Space size="large">
-                <Button type="primary" size="large" onClick={() => setShowCreateModal(true)} style={{ background: '#2563EB', borderRadius: 8 }}>
+                <Button type="primary" size="large" onClick={() => setShowCreateModal(true)} style={{ background: 'var(--color-info)', borderRadius: 'var(--radius-sm)' }}>
                   领养宠物
                 </Button>
-                <Button size="large" onClick={() => navigate('/home')} style={{ borderRadius: 8 }}>
+                <Button size="large" onClick={() => navigate('/home')} style={{ borderRadius: 'var(--radius-sm)' }}>
                   返回首页
                 </Button>
               </Space>
@@ -158,7 +158,7 @@ export default function PetsPage() {
                   key={type}
                   hoverable
                   onClick={() => handleCreatePet(type)}
-                  style={{ textAlign: 'center', borderRadius: 12 }}
+                  style={{ textAlign: 'center', borderRadius: 'var(--radius-md)' }}
                   styles={{ body: { padding: '1.5rem 1rem' } }}
                 >
                   <div style={{ fontSize: '3rem', marginBottom: '0.75rem' }}>{petTypeEmojis[type]}</div>
@@ -184,7 +184,7 @@ export default function PetsPage() {
           </Button>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
             <span style={{ fontSize: '1.5rem' }}>🐾</span>
-            <Title level={4} style={{ margin: 0, color: '#2563EB' }}>我的宠物</Title>
+            <Title level={4} style={{ margin: 0, color: 'var(--color-info)' }}>我的宠物</Title>
           </div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
@@ -196,7 +196,7 @@ export default function PetsPage() {
       <Content style={{ maxWidth: 800, margin: '0 auto', padding: '1.5rem 1rem' }}>
         <Card
           style={{
-            borderRadius: 16,
+            borderRadius: 'var(--radius-lg)',
             background: 'linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%)',
             border: '2px solid #F59E0B',
           }}
@@ -230,7 +230,7 @@ export default function PetsPage() {
         </Card>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '1rem', marginTop: '1.5rem' }}>
-          <Card style={{ borderRadius: 16 }} styles={{ body: { padding: '1.5rem' } }}>
+          <Card style={{ borderRadius: 'var(--radius-lg)' }} styles={{ body: { padding: '1.5rem' } }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1rem' }}>
               <span style={{ fontSize: '1.5rem' }}>🍖</span>
               <Text strong>饱食度</Text>
@@ -245,7 +245,7 @@ export default function PetsPage() {
             </Text>
           </Card>
 
-          <Card style={{ borderRadius: 16 }} styles={{ body: { padding: '1.5rem' } }}>
+          <Card style={{ borderRadius: 'var(--radius-lg)' }} styles={{ body: { padding: '1.5rem' } }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1rem' }}>
               <span style={{ fontSize: '1.5rem' }}>😊</span>
               <Text strong>心情</Text>
@@ -261,7 +261,7 @@ export default function PetsPage() {
           </Card>
         </div>
 
-        <Card style={{ borderRadius: 16, marginTop: '1rem' }} styles={{ body: { padding: '1.5rem' } }}>
+        <Card style={{ borderRadius: 'var(--radius-lg)', marginTop: '1rem' }} styles={{ body: { padding: '1.5rem' } }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1rem' }}>
             <ThunderboltOutlined style={{ color: '#8B5CF6' }} />
             <Text strong>经验值</Text>
@@ -283,7 +283,7 @@ export default function PetsPage() {
             icon={<HeartOutlined />}
             loading={feeding}
             onClick={() => handleFeed(pet.id)}
-            style={{ background: '#EF4444', borderRadius: 8, height: 48, fontSize: '1rem', minWidth: 200 }}
+            style={{ background: 'var(--color-danger)', borderRadius: 'var(--radius-sm)', height: 48, fontSize: '1rem', minWidth: 200 }}
           >
             喂养宠物 (-5 积分)
           </Button>

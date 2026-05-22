@@ -22,6 +22,8 @@ class User(SQLModel, table=True):
     role: UserRole = Field(default=UserRole.STUDENT)
     wx_openid: str | None = Field(default=None, max_length=64)
     alipay_user_id: str | None = Field(default=None, max_length=64)
+    google_id: str | None = Field(default=None, max_length=64)
+    github_id: str | None = Field(default=None, max_length=64)
     nickname: str = Field(default="", max_length=100)
     avatar_url: str = Field(default="", max_length=500)
     created_at: datetime = Field(default_factory=datetime.utcnow)

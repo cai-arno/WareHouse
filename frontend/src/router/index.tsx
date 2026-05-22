@@ -2,12 +2,15 @@ import { createBrowserRouter, Navigate } from 'react-router-dom'
 import LoginPage from '../pages/LoginPage'
 import RegisterPage from '../pages/RegisterPage'
 import HomePage from '../pages/HomePage'
+import SelectTypePage from '../pages/SelectTypePage'
 import PracticePage from '../pages/PracticePage'
 import WrongAnswersPage from '../pages/WrongAnswersPage'
 import AchievementsPage from '../pages/AchievementsPage'
 import PetsPage from '../pages/PetsPage'
 import ParentHomePage from '../pages/ParentHomePage'
 import LearningReportPage from '../pages/LearningReportPage'
+import DiagnosisPage from '../pages/DiagnosisPage'
+import NotesPage from '../pages/NotesPage'
 import { useAuthStore } from '../stores/authStore'
 
 // 受保护的路由组件
@@ -62,6 +65,14 @@ const router = createBrowserRouter([
     ),
   },
   {
+    path: '/select-type',
+    element: (
+      <ProtectedRoute>
+        <SelectTypePage />
+      </ProtectedRoute>
+    ),
+  },
+  {
     path: '/practice',
     element: (
       <ProtectedRoute>
@@ -106,6 +117,22 @@ const router = createBrowserRouter([
     element: (
       <ProtectedRoute>
         <LearningReportPage />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: '/diagnosis',
+    element: (
+      <ProtectedRoute>
+        <DiagnosisPage />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: '/notes',
+    element: (
+      <ProtectedRoute>
+        <NotesPage />
       </ProtectedRoute>
     ),
   },

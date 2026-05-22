@@ -108,7 +108,7 @@ export default function WrongAnswersPage() {
             </Button>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
               <span style={{ fontSize: '1.5rem' }}>📕</span>
-              <Title level={4} style={{ margin: 0, color: '#EF4444' }}>错题本</Title>
+              <Title level={4} style={{ margin: 0, color: 'var(--color-danger)' }}>错题本</Title>
             </div>
           </div>
         </Header>
@@ -130,7 +130,7 @@ export default function WrongAnswersPage() {
           </Button>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
             <span style={{ fontSize: '1.5rem' }}>📕</span>
-            <Title level={4} style={{ margin: 0, color: '#EF4444' }}>错题本</Title>
+            <Title level={4} style={{ margin: 0, color: 'var(--color-danger)' }}>错题本</Title>
           </div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
@@ -145,26 +145,24 @@ export default function WrongAnswersPage() {
 
       <Content style={{ maxWidth: 900, margin: '0 auto', padding: '1.5rem 1rem' }}>
         {wrongAnswers.length === 0 ? (
-          <Card style={{ borderRadius: 16, textAlign: 'center' }} styles={{ body: { padding: '3rem 2rem' } }}>
-            <div style={{ fontSize: '4rem', marginBottom: '1rem' }}>📚</div>
-            <Title level={4} style={{ color: '#64748B', margin: '0 0 0.5rem 0' }}>暂无错题</Title>
-            <Text type="secondary" style={{ fontSize: '0.95rem' }}>
-              太棒了！继续保持，做题全对！
+          <Card style={{ borderRadius: 'var(--radius-lg)', textAlign: 'center' }} styles={{ body: { padding: '3rem 2rem' } }}>
+            <div style={{ fontSize: '4rem', marginBottom: '1rem' }}>🎉</div>
+            <Title level={4} style={{ color: 'var(--color-success)', margin: '0 0 0.5rem 0' }}>太棒了！暂无错题</Title>
+            <Text type="secondary" style={{ fontSize: '0.95rem', display: 'block', marginBottom: '2rem' }}>
+              继续保持，做题全对！
             </Text>
-            <div style={{ marginTop: '2rem' }}>
-              <Space size="large">
-                <Button type="primary" onClick={handleGoPractice} icon={<EditOutlined />} style={{ background: '#2563EB', borderRadius: 8 }}>
-                  开始练习
-                </Button>
-                <Button onClick={handleBack} style={{ borderRadius: 8 }}>
-                  返回首页
-                </Button>
-              </Space>
-            </div>
+            <Space size="large">
+              <Button type="primary" onClick={handleGoPractice} icon={<EditOutlined />} style={{ background: 'var(--color-primary)', borderRadius: 'var(--radius-md)', border: 'none' }}>
+                开始练习
+              </Button>
+              <Button onClick={handleBack} style={{ borderRadius: 'var(--radius-md)' }}>
+                返回首页
+              </Button>
+            </Space>
           </Card>
         ) : (
           <>
-            <Card style={{ borderRadius: 16, marginBottom: '1.5rem', background: 'linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%)' }} styles={{ body: { padding: '1.25rem' } }}>
+            <Card style={{ borderRadius: 'var(--radius-lg)', marginBottom: '1.5rem', background: 'linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%)' }} styles={{ body: { padding: '1.25rem' } }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <div>
                   <Text strong style={{ fontSize: '1.1rem', color: '#92400E' }}>
@@ -178,7 +176,7 @@ export default function WrongAnswersPage() {
                   type="primary"
                   onClick={handleGoPractice}
                   icon={<ReloadOutlined />}
-                  style={{ background: '#F59E0B', border: 'none', borderRadius: 8 }}
+                  style={{ background: 'var(--color-warning)', border: 'none', borderRadius: 'var(--radius-sm)' }}
                 >
                   继续练习
                 </Button>
@@ -198,7 +196,7 @@ export default function WrongAnswersPage() {
                         width: 28,
                         height: 28,
                         borderRadius: '50%',
-                        background: '#EF4444',
+                        background: 'var(--color-danger)',
                         color: 'white',
                         display: 'flex',
                         alignItems: 'center',
@@ -220,7 +218,7 @@ export default function WrongAnswersPage() {
                   }
                   style={{
                     background: 'white',
-                    borderRadius: 12,
+                    borderRadius: 'var(--radius-md)',
                     marginBottom: '0.75rem',
                     border: '1px solid rgba(0,0,0,0.1)',
                     overflow: 'hidden',
@@ -228,9 +226,9 @@ export default function WrongAnswersPage() {
                 >
                   <Card
                     style={{
-                      borderRadius: 12,
+                      borderRadius: 'var(--radius-md)',
                       background: '#FEF3C7',
-                      border: '1px solid #F59E0B',
+                      border: '1px solid var(--color-warning)',
                     }}
                     styles={{ body: { padding: '1.25rem' } }}
                   >
@@ -242,9 +240,9 @@ export default function WrongAnswersPage() {
                       <Text type="secondary" style={{ fontSize: '0.9rem' }}>你的答案：</Text>
                       <div style={{
                         padding: '0.5rem 0.75rem',
-                        borderRadius: 8,
+                        borderRadius: 'var(--radius-sm)',
                         background: '#FEE2E2',
-                        border: '2px solid #EF4444',
+                        border: '2px solid var(--color-danger)',
                         marginTop: '0.25rem',
                         display: 'inline-block',
                       }}>
@@ -256,9 +254,9 @@ export default function WrongAnswersPage() {
                       <Text type="secondary" style={{ fontSize: '0.9rem' }}>正确答案：</Text>
                       <div style={{
                         padding: '0.5rem 0.75rem',
-                        borderRadius: 8,
+                        borderRadius: 'var(--radius-sm)',
                         background: '#DCFCE7',
-                        border: '2px solid #10B981',
+                        border: '2px solid var(--color-success)',
                         marginTop: '0.25rem',
                         display: 'inline-block',
                       }}>
@@ -267,7 +265,7 @@ export default function WrongAnswersPage() {
                     </div>
 
                     {item.analysis && (
-                      <div style={{ marginTop: '1rem', padding: '1rem', background: 'white', borderRadius: 8, border: '1px solid rgba(0,0,0,0.08)' }}>
+                      <div style={{ marginTop: '1rem', padding: '1rem', background: 'white', borderRadius: 'var(--radius-sm)', border: '1px solid rgba(0,0,0,0.08)' }}>
                         <Text strong style={{ color: '#059669', fontSize: '0.9rem' }}>📝 解析：</Text>
                         <Paragraph style={{ margin: '0.5rem 0 0 0', fontSize: '0.95rem' }}>
                           {item.analysis}
@@ -280,7 +278,7 @@ export default function WrongAnswersPage() {
                         size="small"
                         icon={<EditOutlined />}
                         onClick={() => handleRetry(item)}
-                        style={{ borderRadius: 6, background: '#2563EB', color: 'white', border: 'none' }}
+                        style={{ borderRadius: 6, background: 'var(--color-info)', color: 'white', border: 'none' }}
                       >
                         重新练习
                       </Button>

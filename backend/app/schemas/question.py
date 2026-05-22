@@ -6,7 +6,7 @@ from typing import Optional
 
 
 class QuestionOptionOut(BaseModel):
-    id: str
+    id: Optional[str] = None
     option_label: str
     option_content: str
 
@@ -23,7 +23,7 @@ class QuestionOut(BaseModel):
     question_type: str
     source: Optional[str]
     source_year: Optional[int]
-    score: int
+    score: Optional[int] = 5
     chapter_id: str
     options: list[QuestionOptionOut] = []
 

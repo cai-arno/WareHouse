@@ -2,6 +2,7 @@
 成就接口
 GET  /api/v1/achievements           - 获取用户成就列表
 GET  /api/v1/achievements/all      - 获取所有成就定义
+GET  /api/v1/achievements/{id}     - 获取成就详情
 POST /api/v1/achievements/{id}/unlock - 解锁成就
 """
 from fastapi import APIRouter, Depends, HTTPException
@@ -81,3 +82,15 @@ def unlock_achievement(
     session.commit()
 
     return {"status": "unlocked", "message": f"恭喜解锁成就：{achievement.name}"}
+
+
+@router.get("/{achievement_id}", response_model=AchievementOut)
+def get_achievement_detail(
+    achievement_id: str,
+    session: Session = Depends(get_session),
+):
+    """获取成就详情"""
+    achievement = session.get(Achievement, achievement_id)
+    if not achievement:
+        raise HTTPException(status_code=404, detail="成就不存在")
+    return AchievementOut.model_validate(achievement)

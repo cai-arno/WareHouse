@@ -1,0 +1,9 @@
+{
+  "task_id": "tib-2026-0502-001",
+  "assigned_to": "要略",
+  "action": "检索各学科题型题库，每科500道，覆盖全题型",
+  "priority": "high",
+  "deadline": "2026-05-05",
+  "context": "学科：语文/数学/英语/物理/化学/历史/地理/政治（共8科），每科500道题，覆盖选择/填空/解答/计算/证明等所有题型。每道题需包含：题目、答案、解析、知识点、难度等级。输出JSON格式，分学科整理。完成后写入 /home/arno/.openclaw/Object_Item/伴学网/docs/tib-topics/ 目录。",
+  "status": "pending"
+}

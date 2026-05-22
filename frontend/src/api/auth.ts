@@ -26,7 +26,12 @@ export const login = (data: LoginData) => {
 }
 
 export const register = (data: { phone: string; password: string; role: string }) => {
-  return apiClient.post('/auth/register', data) as Promise<AuthResponse>
+  return apiClient.post('/auth/register', {
+    phone: data.phone,
+    password: data.password,
+    passwordConfirm: data.password,
+    role: data.role,
+  }) as Promise<AuthResponse>
 }
 
 export const getMe = () => {
@@ -35,4 +40,12 @@ export const getMe = () => {
 
 export const getChapters = () => {
   return apiClient.get('/questions/chapters/list')
+}
+
+export const getQuestions = (chapterId: string, pageSize = 20, questionType?: string) => {
+  let url = `/questions?chapter_id=${chapterId}&page_size=${pageSize}`
+  if (questionType) {
+    url += `&question_type=${questionType}`
+  }
+  return apiClient.get(url)
 }

@@ -30,24 +30,31 @@ interface ChaptersResponse {
   chapters: ChapterItem[]
 }
 
+const gradeNameMap: Record<number, string> = {
+  7: '初一',
+  8: '初二',
+  9: '初三',
+}
+
+// 科目色板 - 使用 CSS 变量
 const subjectColors: Record<string, string> = {
-  语文: '#f97316',
-  数学: '#3b82f6',
-  英语: '#8b5cf6',
-  物理: '#06b6d4',
-  化学: '#22c55e',
-  道法: '#ef4444',
-  历史: '#eab308',
+  语文: 'var(--color-subject-语文)',
+  数学: 'var(--color-subject-数学)',
+  英语: 'var(--color-subject-英语)',
+  物理: 'var(--color-subject-物理)',
+  化学: 'var(--color-subject-化学)',
+  道法: 'var(--color-subject-道法)',
+  历史: 'var(--color-subject-历史)',
 }
 
 const defaultSubjects = [
-  { name: '语文', color: '#f97316', icon: '📚' },
-  { name: '数学', color: '#3b82f6', icon: '📐' },
-  { name: '英语', color: '#8b5cf6', icon: '📖' },
-  { name: '物理', color: '#06b6d4', icon: '⚡' },
-  { name: '化学', color: '#22c55e', icon: '🧪' },
-  { name: '道法', color: '#ef4444', icon: '⚖️' },
-  { name: '历史', color: '#eab308', icon: '🏛️' },
+  { name: '语文', color: 'var(--color-subject-语文)', icon: '📚' },
+  { name: '数学', color: 'var(--color-subject-数学)', icon: '📐' },
+  { name: '英语', color: 'var(--color-subject-英语)', icon: '📖' },
+  { name: '物理', color: 'var(--color-subject-物理)', icon: '⚡' },
+  { name: '化学', color: 'var(--color-subject-化学)', icon: '🧪' },
+  { name: '道法', color: 'var(--color-subject-道法)', icon: '⚖️' },
+  { name: '历史', color: 'var(--color-subject-历史)', icon: '🏛️' },
 ]
 
 export default function HomePage() {
@@ -95,18 +102,12 @@ export default function HomePage() {
     if (!gradeMap[grade]) gradeMap[grade] = {}
     if (!gradeMap[grade][name]) {
       gradeMap[grade][name] = {
-        color: subjectColors[name] || '#6366f1',
+        color: subjectColors[name] || 'var(--color-primary)',
         icon: defaultSubjects.find((s) => s.name === name)?.icon || '📚',
       }
     }
   }
   const sortedGrades = Object.keys(gradeMap).map(Number).sort()
-
-  const gradeNameMap: Record<number, string> = {
-    7: '初一',
-    8: '初二',
-    9: '初三',
-  }
 
   const displayName = user?.nickname || user?.phone?.slice(-4) || '同学'
 
@@ -119,9 +120,9 @@ export default function HomePage() {
           {/* 欢迎横幅 */}
           <Card
             style={{
-              borderRadius: 16,
+              borderRadius: 'var(--radius-lg)',
               marginBottom: '1.5rem',
-              background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+              background: 'linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%)',
               border: 'none',
             }}
             styles={{ body: { padding: '1.5rem' } }}
@@ -137,22 +138,27 @@ export default function HomePage() {
           </Card>
 
           {/* 今日进度 */}
-          <Card style={{ borderRadius: 16, marginBottom: '1.5rem' }} styles={{ body: { padding: '1.25rem' } }}>
+          <Card style={{ borderRadius: 'var(--radius-lg)', marginBottom: '1.5rem' }} styles={{ body: { padding: '1.25rem' } }}>
             <Text strong style={{ fontSize: '1rem' }}>今日学习进度</Text>
-            <Progress percent={60} strokeColor="#667eea" style={{ marginTop: '0.75rem' }} status="active" />
+            <Progress percent={60} strokeColor="var(--color-primary)" style={{ marginTop: '0.75rem' }} status="active" />
             <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '0.5rem' }}>
               <Text type="secondary" style={{ fontSize: '0.85rem' }}>已完成：9/15 道题</Text>
               <Text type="secondary" style={{ fontSize: '0.85rem' }}>学习时长：45分钟</Text>
             </div>
           </Card>
 
-          {/* 年级+科目列表 */}
+          {/* 年级+科目列表 - 响应式网格 */}
           {loading ? (
             <div style={{ textAlign: 'center', padding: '3rem' }}><Spin size="large" /></div>
           ) : (
             sortedGrades.length === 0 ? (
-              <Card style={{ borderRadius: 16, textAlign: 'center', padding: '2rem' }}>
-                <Text type="secondary">暂未开放学习内容</Text>
+              <Card style={{ borderRadius: 'var(--radius-lg)', textAlign: 'center' }} styles={{ body: { padding: '3rem 2rem' } }}>
+                <div style={{ fontSize: '4rem', marginBottom: '1rem' }}>📚</div>
+                <Title level={5} style={{ color: '#64748B', margin: '0 0 0.5rem 0' }}>暂未开放学习内容</Title>
+                <Text type="secondary" style={{ display: 'block', marginBottom: '1.5rem' }}>请稍后再来或联系老师</Text>
+                <Button type="primary" onClick={() => navigate('/practice')} style={{ background: 'var(--color-primary)', borderRadius: 'var(--radius-md)', border: 'none' }}>
+                  去练习中心
+                </Button>
               </Card>
             ) : (
               sortedGrades.map(grade => {
@@ -162,30 +168,15 @@ export default function HomePage() {
                   <div key={grade} style={{ marginBottom: '1.5rem' }}>
                     <Title level={5} style={{ marginBottom: '0.75rem' }}>{gradeLabel}</Title>
                     <div
-                      style={{
-                        display: 'grid',
-                        gridTemplateColumns: screens.xs ? 'repeat(2, 1fr)' : 'repeat(4, 1fr)',
-                        gap: '1rem',
-                      }}
+                      className="bx-subject-grid"
                     >
                       {subjects.map(([name, info]) => (
                         <Card
                           key={name}
                           hoverable
-                          style={{
-                            cursor: 'pointer',
-                            transition: 'transform 0.2s, box-shadow 0.2s',
-                          }}
-                          onClick={() => navigate(`/practice?subject=${encodeURIComponent(name)}`)}
+                          className="subject-card"
                           styles={{ body: { padding: '1.25rem 1rem' } }}
-                          onMouseEnter={(e) => {
-                            ;(e.currentTarget as HTMLElement).style.transform = 'translateY(-4px)'
-                            ;(e.currentTarget as HTMLElement).style.boxShadow = '0 8px 24px rgba(0,0,0,0.12)'
-                          }}
-                          onMouseLeave={(e) => {
-                            ;(e.currentTarget as HTMLElement).style.transform = 'translateY(0)'
-                            ;(e.currentTarget as HTMLElement).style.boxShadow = '0 2px 12px rgba(0,0,0,0.08)'
-                          }}
+                          onClick={() => navigate(`/select-type?subject=${encodeURIComponent(name)}`)}
                         >
                           <div style={{ fontSize: '2rem', marginBottom: '0.5rem', lineHeight: 1 }}>{info.icon}</div>
                           <Text strong style={{ fontSize: '1rem', display: 'block' }}>{name}</Text>
@@ -199,9 +190,9 @@ export default function HomePage() {
           )}
 
           {/* 学习成就 */}
-          <Card style={{ borderRadius: 16, marginTop: '1.5rem' }} styles={{ body: { padding: '1.25rem' } }}>
+          <Card style={{ borderRadius: 'var(--radius-lg)', marginTop: '1.5rem' }} styles={{ body: { padding: '1.25rem' } }}>
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '1rem' }}>
-              <TrophyOutlined style={{ fontSize: '1.25rem', color: '#f59e0b', marginRight: '0.5rem' }} />
+              <TrophyOutlined style={{ fontSize: '1.25rem', color: 'var(--color-warning)', marginRight: '0.5rem' }} />
               <Text strong style={{ fontSize: '1rem' }}>学习成就</Text>
             </div>
             <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
@@ -214,8 +205,8 @@ export default function HomePage() {
                   key={idx}
                   count={
                     <span style={{
-                      background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-                      borderRadius: 8,
+                      background: 'linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%)',
+                      borderRadius: 'var(--radius-sm)',
                       padding: '0.25rem 0.75rem',
                       fontSize: '0.8rem',
                       color: 'white',
@@ -235,7 +226,7 @@ export default function HomePage() {
       label: <span><EditOutlined /> 练习</span>,
       children: (
         <div style={{ padding: '1rem 0' }}>
-          <Card style={{ borderRadius: 16 }} styles={{ body: { padding: '1.5rem' } }}>
+          <Card style={{ borderRadius: 'var(--radius-lg)' }} styles={{ body: { padding: '1.5rem' } }}>
             <Title level={4} style={{ margin: '0 0 1rem 0' }}>练习中心</Title>
             <Text type="secondary">选择章节开始练习，提高考试成绩</Text>
           </Card>
@@ -249,11 +240,11 @@ export default function HomePage() {
         <div style={{ padding: '1rem 0' }}>
           <Card 
             hoverable 
-            style={{ borderRadius: 16, cursor: 'pointer' }}
+            style={{ borderRadius: 'var(--radius-lg)', cursor: 'pointer' }}
             onClick={() => navigate('/achievements')}
             styles={{ body: { padding: '1.5rem', textAlign: 'center' } }}
           >
-            <TrophyOutlined style={{ fontSize: '3rem', color: '#f59e0b', marginBottom: '1rem' }} />
+            <TrophyOutlined style={{ fontSize: '3rem', color: 'var(--color-warning)', marginBottom: '1rem' }} />
             <Title level={5} style={{ margin: '0.5rem 0' }}>查看学习成就</Title>
             <Text type="secondary">解锁成就，获得勋章</Text>
           </Card>
@@ -265,9 +256,9 @@ export default function HomePage() {
       label: <span><UserOutlined /> 我的</span>,
       children: (
         <div style={{ padding: '1rem 0' }}>
-          <Card style={{ borderRadius: 16, marginBottom: '1rem' }} styles={{ body: { padding: '1.5rem' } }}>
+          <Card style={{ borderRadius: 'var(--radius-lg)', marginBottom: '1rem' }} styles={{ body: { padding: '1.5rem' } }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1rem' }}>
-              <UserOutlined style={{ fontSize: '2rem', color: '#667eea' }} />
+              <UserOutlined style={{ fontSize: '2rem', color: 'var(--color-primary)' }} />
               <div>
                 <Text strong style={{ fontSize: '1.1rem', display: 'block' }}>{user?.nickname || '同学'}</Text>
                 <Text type="secondary">{user?.phone || ''}</Text>
@@ -276,28 +267,28 @@ export default function HomePage() {
           </Card>
           
           <Space direction="vertical" style={{ width: '100%' }} size="middle">
-            <Card hoverable style={{ borderRadius: 16, cursor: 'pointer' }} onClick={() => navigate('/wrong-answers')}>
+            <Card hoverable style={{ borderRadius: 'var(--radius-lg)', cursor: 'pointer' }} onClick={() => navigate('/wrong-answers')}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                <BookOutlined style={{ fontSize: '1.5rem', color: '#ef4444' }} />
+                <BookOutlined style={{ fontSize: '1.5rem', color: 'var(--color-danger)' }} />
                 <Text>错题本</Text>
               </div>
             </Card>
             
-            <Card hoverable style={{ borderRadius: 16, cursor: 'pointer' }} onClick={() => navigate('/achievements')}>
+            <Card hoverable style={{ borderRadius: 'var(--radius-lg)', cursor: 'pointer' }} onClick={() => navigate('/achievements')}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                <TrophyOutlined style={{ fontSize: '1.5rem', color: '#f59e0b' }} />
+                <TrophyOutlined style={{ fontSize: '1.5rem', color: 'var(--color-warning)' }} />
                 <Text>学习成就</Text>
               </div>
             </Card>
             
-            <Card hoverable style={{ borderRadius: 16, cursor: 'pointer' }} onClick={() => navigate('/pets')}>
+            <Card hoverable style={{ borderRadius: 'var(--radius-lg)', cursor: 'pointer' }} onClick={() => navigate('/pets')}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
                 <StarOutlined style={{ fontSize: '1.5rem', color: '#8b5cf6' }} />
                 <Text>我的宠物</Text>
               </div>
             </Card>
             
-            <Button type="primary" danger block size="large" onClick={handleLogout} style={{ borderRadius: 8, marginTop: '1rem' }}>
+            <Button type="primary" danger block size="large" onClick={handleLogout} style={{ borderRadius: 'var(--radius-md)', marginTop: '1rem' }}>
               退出登录
             </Button>
           </Space>
@@ -307,7 +298,7 @@ export default function HomePage() {
   ]
 
   return (
-    <Layout style={{ minHeight: '100vh', background: '#f0f0f0' }}>
+    <Layout style={{ minHeight: '100vh', background: 'var(--color-bg-page)' }}>
       <Header
         style={{
           background: 'white',
@@ -319,11 +310,12 @@ export default function HomePage() {
           position: 'sticky',
           top: 0,
           zIndex: 100,
+          flexShrink: 0,
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
           <span style={{ fontSize: '1.5rem' }}>🎓</span>
-          <Title level={4} style={{ margin: 0, color: '#667eea' }}>伴学网</Title>
+          <Title level={4} style={{ margin: 0, color: 'var(--color-primary)' }}>伴学网</Title>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
           <Text type="secondary" style={{ fontSize: '0.9rem' }}>{displayName}</Text>
@@ -342,11 +334,9 @@ export default function HomePage() {
         <Tabs
           defaultActiveKey="home"
           items={tabItems}
-          style={{ background: 'white', borderRadius: 16, padding: '0 1rem' }}
+          style={{ background: 'white', borderRadius: 'var(--radius-lg)', padding: '0 1rem' }}
         />
       </Content>
     </Layout>
   )
 }
-
-

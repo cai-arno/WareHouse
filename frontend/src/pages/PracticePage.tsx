@@ -1,38 +1,34 @@
 import { useState, useEffect } from 'react'
-import { Layout, Card, Progress, Typography, Button, Radio, Space, message, Spin, Select } from 'antd'
+import { Layout, Card, Typography, Button, message, Progress, Space, Spin, Input } from 'antd'
+import { ArrowLeftOutlined, CheckCircleOutlined, CloseCircleOutlined } from '@ant-design/icons'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { useAuthStore } from '../stores/authStore'
-import apiClient from '../api/axios'
+import { getChapters, getQuestions } from '../api/auth'
 
 const { Header, Content } = Layout
-const { Title, Text, Paragraph } = Typography
-
-interface QuestionOption {
-  id: string
-  option_label: string
-  option_content: string
-}
+const { Title, Text } = Typography
+const { TextArea } = Input
 
 interface Question {
   id: string
   content: string
+  options: Record<string, string>
   answer: string
-  analysis: string | null
-  difficulty: number | null
-  question_type: string
-  options: QuestionOption[]
-  chapter_id: string
+  analysis?: string
+  question_type?: string
 }
 
-interface Chapter {
+interface ChapterItem {
   id: string
   name: string
-  subject: string
-  grade: number
-  order_index: number
+  subject?: string
 }
 
-interface QuestionResult {
+interface QuestionsResponse {
+  total: number
+  questions: any[]
+}
+
+interface Result {
   question_id: string
   content: string
   user_answer: string
@@ -41,197 +37,203 @@ interface QuestionResult {
   analysis: string
 }
 
-interface PracticeSubmitResponse {
-  practice_id: string
-  total: number
-  correct: number
-  score: number
-  is_passed: boolean
-  results: QuestionResult[]
-}
-
 export default function PracticePage() {
-  const [chapters, setChapters] = useState<Chapter[]>([])
-  const [selectedChapterId, setSelectedChapterId] = useState<string>('')
-  const [questions, setQuestions] = useState<Question[]>([])
-  const [currentIndex, setCurrentIndex] = useState(0)
-  const [selectedAnswer, setSelectedAnswer] = useState<string>('')
-  const [showResult, setShowResult] = useState(false)
-  const [isCorrect, setIsCorrect] = useState(false)
-  const [practiceComplete, setPracticeComplete] = useState(false)
-  const [practiceResult, setPracticeResult] = useState<PracticeSubmitResponse | null>(null)
-  const [loading, setLoading] = useState(false)
-  const [chapterLoading, setChapterLoading] = useState(false)
-  const { user } = useAuthStore()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-  const subjectParam = searchParams.get('subject')
+
+  const [questions, setQuestions] = useState<Question[]>([])
+  const [currentIndex, setCurrentIndex] = useState(0)
+  const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null)
+  const [userAnswer, setUserAnswer] = useState<string>('')
+  const [showResult, setShowResult] = useState(false)
+  const [results, setResults] = useState<Result[]>([])
+  const [isFinished, setIsFinished] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  const subject = searchParams.get('subject') || ''
+  const chapterIdParam = searchParams.get('chapter_id') || ''
+  const questionTypeParam = searchParams.get('question_type') || ''
 
   useEffect(() => {
-    fetchChapters()
-  }, [])
-
-  useEffect(() => {
-    if (subjectParam && chapters.length > 0) {
-      const decodedSubject = decodeURIComponent(subjectParam)
-      const filteredChapters = chapters.filter(ch => ch.subject === decodedSubject)
-      if (filteredChapters.length > 0) {
-        handleChapterChange(filteredChapters[0].id)
-      }
-    }
-  }, [subjectParam, chapters])
-
-  const fetchChapters = async () => {
-    setChapterLoading(true)
-    try {
-      const res: any = await apiClient.get('/questions/chapters/list')
-      const chapterList = res?.chapters || []
-      setChapters(chapterList)
-    } catch (err) {
-      message.error('加载章节失败')
-      console.error(err)
-    } finally {
-      setChapterLoading(false)
-    }
-  }
-
-  const fetchQuestions = async (chapterId: string) => {
-    setLoading(true)
-    try {
-      const res: any = await apiClient.get('/questions', { params: { chapter_id: chapterId } })
-      const questionList = res?.questions || []
-      setQuestions(questionList)
-      if (questionList.length === 0) {
-        message.warning('该章节暂无题目')
-      }
-    } catch (err) {
-      message.error('加载题目失败')
-      console.error(err)
-    } finally {
+    if (!subject && !chapterIdParam) {
       setLoading(false)
-    }
-  }
-
-  const handleChapterChange = (chapterId: string) => {
-    setSelectedChapterId(chapterId)
-    setQuestions([])
-    setCurrentIndex(0)
-    setSelectedAnswer('')
-    setShowResult(false)
-    setPracticeComplete(false)
-    setPracticeResult(null)
-    if (chapterId) {
-      fetchQuestions(chapterId)
-    }
-  }
-
-  const currentQuestion = questions[currentIndex]
-  const progress = questions.length > 0 ? ((currentIndex) / questions.length) * 100 : 0
-
-  const handleSubmitAnswer = () => {
-    if (!selectedAnswer) {
-      message.warning('请选择一个答案')
+      setError('缺少科目参数')
       return
     }
 
-    const correct = selectedAnswer === currentQuestion.answer
-    setIsCorrect(correct)
-    setShowResult(true)
+    const fetchData = async () => {
+      try {
+        let matchedId = ''
 
-    if (correct) {
-      message.success('回答正确！')
-    } else {
-      message.error('回答错误')
+        if (chapterIdParam) {
+          // 新流程：直接使用chapter_id
+          matchedId = chapterIdParam
+        } else {
+          // 旧流程：通过subject查找chapter_id
+          const chaptersRes = await getChapters() as any
+          let chapters: ChapterItem[] = []
+          if (Array.isArray(chaptersRes)) {
+            chapters = chaptersRes
+          } else if (chaptersRes?.chapters) {
+            chapters = chaptersRes.chapters
+          } else if (chaptersRes?.data?.chapters) {
+            chapters = chaptersRes.data.chapters
+          }
+
+          const matched = chapters.find((ch: ChapterItem) => ch.subject === subject)
+          if (!matched) {
+            setError(`未找到科目"${subject}"对应的章节`)
+            setLoading(false)
+            return
+          }
+          matchedId = matched.id
+        }
+
+        const questionsRes = await getQuestions(matchedId, 20, questionTypeParam || undefined) as unknown as QuestionsResponse
+        const apiQuestions = questionsRes?.questions || []
+
+        const formatted: Question[] = apiQuestions.map((q: any) => {
+          let options: Record<string, string> = {}
+          if (q.options && typeof q.options === 'object') {
+            if (Array.isArray(q.options)) {
+              // 转换选项数组为对象：[{option_label: "A", option_content: "xxx"}] → {A: "xxx"}
+              q.options.forEach((opt: any) => {
+                if (opt.option_label && opt.option_content) {
+                  options[opt.option_label] = opt.option_content
+                }
+              })
+            } else if (Object.keys(q.options).length > 0) {
+              options = q.options
+            }
+          } else if (q.option_a) {
+            options = { A: q.option_a, B: q.option_b, C: q.option_c, D: q.option_d }
+          } else if (q.content) {
+            // 解析content中的选项：格式如"字音...）。B. 庇护(bì) 粗犷(guǎng)  静谧(mì)  档案(dǎng)"
+            const separatorPos = q.content.indexOf('）。')
+            if (separatorPos !== -1) {
+              const optionsPart = q.content.substring(separatorPos + 1).trim()
+              const firstMatch = optionsPart.match(/([A-D])\.\s*/)
+              if (firstMatch) {
+                const firstLetter = firstMatch[1]
+                const afterFirst = optionsPart.substring(firstMatch.index! + firstMatch[0].length)
+                const parts = afterFirst.split(/\s{2,}/).filter((p: string) => p.trim())
+                const letters = ['A', 'B', 'C', 'D']
+                parts.forEach((part: string, idx: number) => {
+                  const letterIndex = letters.indexOf(firstLetter) + idx
+                  if (letterIndex < 4) options[letters[letterIndex]] = part.trim()
+                })
+              }
+            }
+          }
+
+          let answer = q.answer || ''
+          if (answer && answer.length === 1 && /[A-D]/.test(answer.toUpperCase())) {
+            answer = answer.toUpperCase()
+          } else if (answer && answer.startsWith('选项')) {
+            const num = parseInt(answer.replace('选项', ''), 10)
+            if (num >= 1 && num <= 4) {
+              answer = String.fromCharCode(64 + num)
+            }
+          }
+
+          return {
+            id: q.id || String(Math.random()),
+            content: q.content?.split('。')[0] + '。' || '',
+            options,
+            answer,
+            analysis: q.analysis || q.explanation || '',
+            question_type: q.question_type,
+          }
+        })
+
+        setQuestions(formatted)
+      } catch (err: any) {
+        setError(err.message || '加载题目失败')
+      } finally {
+        setLoading(false)
+      }
     }
+
+    fetchData()
+  }, [subject, chapterIdParam, questionTypeParam])
+
+  const handleSelectAnswer = (optionKey: string) => {
+    if (showResult) return
+    setSelectedAnswer(optionKey)
+    setShowResult(true)
+    
+    const currentQ = questions[currentIndex]
+    const isCorrect = optionKey === currentQ.answer
+    setResults(prev => [...prev, {
+      question_id: currentQ.id,
+      content: currentQ.content,
+      user_answer: optionKey,
+      correct_answer: currentQ.answer,
+      is_correct: isCorrect,
+      analysis: currentQ.analysis || '',
+    }])
   }
 
   const handleNext = () => {
     if (currentIndex < questions.length - 1) {
-      setCurrentIndex(currentIndex + 1)
-      setSelectedAnswer('')
+      setCurrentIndex(prev => prev + 1)
+      setSelectedAnswer(null)
+      setUserAnswer('')
       setShowResult(false)
-      setIsCorrect(false)
     } else {
-      handleFinishPractice()
+      setIsFinished(true)
     }
   }
 
-  const handleFinishPractice = async () => {
-    const answers = questions.map((q) => ({
-      question_id: q.id,
-      answer: q.answer,
-    }))
+  // 填空题提交答案
+  const handleSubmitFillBlank = () => {
+    if (showResult || !userAnswer.trim()) return
+    setShowResult(true)
+    
+    const currentQ = questions[currentIndex]
+    const isCorrect = userAnswer.trim() === currentQ.answer.trim()
+    setResults(prev => [...prev, {
+      question_id: currentQ.id,
+      content: currentQ.content,
+      user_answer: userAnswer,
+      correct_answer: currentQ.answer,
+      is_correct: isCorrect,
+      analysis: currentQ.analysis || '',
+    }])
+  }
 
-    try {
-      const res = await apiClient.post('/practice/submit', {
-        chapter_id: selectedChapterId,
-        answers,
-      }) as PracticeSubmitResponse
-
-      setPracticeResult(res)
-      setPracticeComplete(true)
-    } catch (err: any) {
-      message.error(err?.response?.data?.detail || '提交失败')
-    }
+  const handleGoWrongAnswers = () => {
+    navigate('/wrong-answers', { state: { results } })
   }
 
   const handleGoHome = () => {
     navigate('/home')
   }
 
-  const handleGoWrongAnswers = () => {
-    if (practiceResult) {
-      const wrongResults = practiceResult.results.filter((r) => !r.is_correct)
-      navigate('/wrong-answers', { state: { results: wrongResults } })
-    }
-  }
+  const correctCount = results.filter(r => r.is_correct).length
+  const total = results.length
 
-  if (practiceComplete && practiceResult) {
-    const { total, correct, score } = practiceResult
-    const wrongCount = total - correct
-
+  if (isFinished) {
     return (
-      <Layout style={{ minHeight: '100vh', background: '#f0f2f5' }}>
-        <Header style={{ background: 'white', display: 'flex', alignItems: 'center', padding: '0 1.5rem', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
+      <Layout style={{ minHeight: '100vh', background: 'var(--color-bg-page)' }}>
+        <Header style={{ background: 'white', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 1.5rem', boxShadow: '0 2px 8px rgba(0,0,0,0.06)', position: 'sticky', top: 0, zIndex: 100, flexShrink: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
             <span style={{ fontSize: '1.5rem' }}>🎓</span>
-            <Title level={4} style={{ margin: 0, color: '#2563EB' }}>伴学网</Title>
+            <Title level={4} style={{ margin: 0, color: 'var(--color-primary)' }}>伴学网</Title>
           </div>
         </Header>
-        <Content style={{ maxWidth: 600, margin: '80px auto', padding: '0 1rem' }}>
-          <Card style={{ borderRadius: 16, textAlign: 'center' }} styles={{ body: { padding: '3rem 2rem' } }}>
-            <div style={{ fontSize: '4rem', marginBottom: '1rem' }}>
-              {score >= 80 ? '🎉' : score >= 60 ? '👍' : '💪'}
-            </div>
-            <Title level={2} style={{ color: '#2563EB', margin: '0 0 0.5rem 0' }}>练习完成</Title>
-            <Text type="secondary" style={{ fontSize: '1rem' }}>
-              {user?.nickname || '同学'} 今天的练习表现不错
-            </Text>
-
-            <div style={{ display: 'flex', justifyContent: 'center', gap: '3rem', margin: '2rem 0' }}>
-              <div>
-                <div style={{ fontSize: '2.5rem', fontWeight: 700, color: '#2563EB' }}>{total}</div>
-                <Text type="secondary">完成题数</Text>
-              </div>
-              <div>
-                <div style={{ fontSize: '2.5rem', fontWeight: 700, color: '#10B981' }}>{correct}</div>
-                <Text type="secondary">正确题数</Text>
-              </div>
-              <div>
-                <div style={{ fontSize: '2.5rem', fontWeight: 700, color: '#EF4444' }}>{wrongCount}</div>
-                <Text type="secondary">错题数</Text>
-              </div>
-            </div>
-
-            <Progress percent={score} strokeColor={score >= 60 ? '#10B981' : '#EF4444'} style={{ marginBottom: '2rem' }} />
-
+        <Content style={{ maxWidth: 600, margin: '0 auto', padding: '2rem 1rem' }}>
+          <Card style={{ borderRadius: 'var(--radius-lg)', textAlign: 'center' }} styles={{ body: { padding: '3rem 2rem' } }}>
+            <CheckCircleOutlined style={{ fontSize: '4rem', color: 'var(--color-success)', marginBottom: '1rem' }} />
+            <Title level={2} style={{ color: 'var(--color-primary)', margin: '0 0 0.5rem 0' }}>练习完成</Title>
+            <div style={{ fontSize: '2.5rem', fontWeight: 700, color: 'var(--color-primary)', margin: '1rem 0' }}>{total}</div>
+            <Text type="secondary" style={{ display: 'block', marginBottom: '2rem' }}>共 {total} 题，正确 {correctCount} 题</Text>
             <Space size="large">
-              {wrongCount > 0 && (
-                <Button type="primary" size="large" onClick={handleGoWrongAnswers} style={{ background: '#2563EB', borderRadius: 8 }}>
-                  查看错题本 ({wrongCount})
-                </Button>
-              )}
-              <Button size="large" onClick={handleGoHome} style={{ borderRadius: 8 }}>
+              <Button type="primary" size="large" onClick={handleGoWrongAnswers} style={{ background: 'var(--color-primary)', borderRadius: 'var(--radius-md)' }}>
+                查看错题
+              </Button>
+              <Button size="large" onClick={handleGoHome} style={{ borderRadius: 'var(--radius-md)' }}>
                 返回首页
               </Button>
             </Space>
@@ -241,190 +243,225 @@ export default function PracticePage() {
     )
   }
 
-  if (questions.length === 0 && !selectedChapterId) {
+  if (loading) {
     return (
-      <Layout style={{ minHeight: '100vh', background: '#f0f2f5' }}>
-        <Header style={{ background: 'white', display: 'flex', alignItems: 'center', padding: '0 1.5rem', boxShadow: '0 2px 8px rgba(0,0,0,0.06)', position: 'sticky', top: 0, zIndex: 100 }}>
+      <Layout style={{ minHeight: '100vh', background: 'var(--color-bg-page)' }}>
+        <Header style={{ background: 'white', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 1.5rem', boxShadow: '0 2px 8px rgba(0,0,0,0.06)', position: 'sticky', top: 0, zIndex: 100, flexShrink: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
             <span style={{ fontSize: '1.5rem' }}>🎓</span>
-            <Title level={4} style={{ margin: 0, color: '#2563EB' }}>伴学网</Title>
+            <Title level={4} style={{ margin: 0, color: 'var(--color-primary)' }}>伴学网</Title>
           </div>
         </Header>
-        <Content style={{ maxWidth: 800, margin: '0 auto', padding: '1.5rem 1rem' }}>
-          <Card style={{ borderRadius: 16 }} styles={{ body: { padding: '2rem' } }}>
-            <Title level={4} style={{ margin: '0 0 1.5rem 0' }}>选择章节开始练习</Title>
+        <Content style={{ maxWidth: 600, margin: '0 auto', padding: '2rem 1rem' }}>
+          <div style={{ textAlign: 'center', padding: '3rem' }}>
+            <Spin size="large" />
+            <Text style={{ display: 'block', marginTop: '1rem' }}>加载题目中...</Text>
+          </div>
+        </Content>
+      </Layout>
+    )
+  }
 
-            {chapterLoading ? (
-              <div style={{ textAlign: 'center', padding: '2rem' }}>
-                <Spin size="large" />
-              </div>
-            ) : (
-              <Select
-                placeholder="请选择章节"
-                style={{ width: '100%', marginBottom: '1rem' }}
-                size="large"
-                value={selectedChapterId || undefined}
-                onChange={handleChapterChange}
-                options={chapters.map((ch) => ({
-                  value: ch.id,
-                  label: `${ch.subject} - ${ch.name}`,
-                }))}
-              />
-            )}
-
-            {selectedChapterId && questions.length === 0 && !loading && (
-              <div style={{ textAlign: 'center', padding: '2rem', color: '#64748B' }}>
-                该章节暂无题目，请选择其他章节
-              </div>
-            )}
+  if (error) {
+    return (
+      <Layout style={{ minHeight: '100vh', background: 'var(--color-bg-page)' }}>
+        <Header style={{ background: 'white', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 1.5rem', boxShadow: '0 2px 8px rgba(0,0,0,0.06)', position: 'sticky', top: 0, zIndex: 100, flexShrink: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+            <span style={{ fontSize: '1.5rem' }}>🎓</span>
+            <Title level={4} style={{ margin: 0, color: 'var(--color-primary)' }}>伴学网</Title>
+          </div>
+        </Header>
+        <Content style={{ maxWidth: 600, margin: '0 auto', padding: '2rem 1rem' }}>
+          <Card style={{ borderRadius: 'var(--radius-lg)', textAlign: 'center' }} styles={{ body: { padding: '3rem 2rem' } }}>
+            <div style={{ fontSize: '4rem', marginBottom: '1rem' }}>📚</div>
+            <Title level={4} style={{ color: '#64748B', margin: '0 0 0.5rem 0' }}>加载失败</Title>
+            <Text type="secondary" style={{ fontSize: '0.95rem', display: 'block', marginBottom: '2rem' }}>{error}</Text>
+            <Button type="primary" onClick={handleGoHome} style={{ background: 'var(--color-primary)', borderRadius: 'var(--radius-md)' }}>
+              返回首页
+            </Button>
           </Card>
         </Content>
       </Layout>
     )
   }
 
-  return (
-    <Layout style={{ minHeight: '100vh', background: '#f0f2f5' }}>
-      <Header style={{ background: 'white', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 1.5rem', boxShadow: '0 2px 8px rgba(0,0,0,0.06)', position: 'sticky', top: 0, zIndex: 100 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-          <span style={{ fontSize: '1.5rem' }}>🎓</span>
-          <Title level={4} style={{ margin: 0, color: '#2563EB' }}>伴学网</Title>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-          {loading ? <Spin size="small" /> : (
-            <Text type="secondary" style={{ fontSize: '0.9rem' }}>
-              {currentIndex + 1} / {questions.length}
+  if (questions.length === 0) {
+    return (
+      <Layout style={{ minHeight: '100vh', background: 'var(--color-bg-page)' }}>
+        <Header style={{ background: 'white', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 1.5rem', boxShadow: '0 2px 8px rgba(0,0,0,0.06)', position: 'sticky', top: 0, zIndex: 100, flexShrink: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+            <span style={{ fontSize: '1.5rem' }}>🎓</span>
+            <Title level={4} style={{ margin: 0, color: 'var(--color-primary)' }}>伴学网</Title>
+          </div>
+        </Header>
+        <Content style={{ maxWidth: 600, margin: '0 auto', padding: '2rem 1rem' }}>
+          <Card style={{ borderRadius: 'var(--radius-lg)', textAlign: 'center' }} styles={{ body: { padding: '3rem 2rem' } }}>
+            <div style={{ fontSize: '4rem', marginBottom: '1rem' }}>📚</div>
+            <Title level={4} style={{ color: '#64748B', margin: '0 0 0.5rem 0' }}>暂无练习题目</Title>
+            <Text type="secondary" style={{ fontSize: '0.95rem', display: 'block', marginBottom: '2rem' }}>
+              暂时没有可用的练习题目，请稍后再来或联系老师添加内容
             </Text>
-          )}
+            <Button type="primary" onClick={handleGoHome} style={{ background: 'var(--color-primary)', borderRadius: 'var(--radius-md)' }}>
+              返回首页
+            </Button>
+          </Card>
+        </Content>
+      </Layout>
+    )
+  }
+
+  const currentQuestion = questions[currentIndex]
+  const progress = Math.round(((currentIndex + 1) / questions.length) * 100)
+
+  // 判断当前题目是否为填空题
+  const isFillBlank = currentQuestion.question_type === 'fill_blank' || Object.keys(currentQuestion.options).length === 0
+
+  return (
+    <Layout style={{ minHeight: '100vh', background: 'var(--color-bg-page)' }}>
+      <Header style={{ background: 'white', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 1.5rem', boxShadow: '0 2px 8px rgba(0,0,0,0.06)', position: 'sticky', top: 0, zIndex: 100, flexShrink: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+          <Button type="text" icon={<ArrowLeftOutlined />} onClick={handleGoHome} style={{ color: '#64748B' }}>
+            返回
+          </Button>
+          <span style={{ fontSize: '1.5rem' }}>🎓</span>
+          <Title level={4} style={{ margin: 0, color: 'var(--color-primary)' }}>伴学网</Title>
         </div>
+        <Text type="secondary" style={{ fontSize: '0.9rem' }}>{currentIndex + 1} / {questions.length}</Text>
       </Header>
 
-      <Content style={{ maxWidth: 800, margin: '0 auto', padding: '1.5rem 1rem' }}>
-        {loading ? (
-          <div style={{ textAlign: 'center', padding: '3rem' }}>
-            <Spin size="large" tip="加载题目中..." />
-          </div>
-        ) : currentQuestion ? (
-          <>
-            <Progress percent={progress} showInfo={false} strokeColor="#2563EB" style={{ marginBottom: '1.5rem' }} />
+      <Content style={{ maxWidth: 600, margin: '0 auto', padding: '1.5rem 1rem' }}>
+        <Progress percent={progress} showInfo={false} strokeColor="var(--color-primary)" style={{ marginBottom: '1.5rem' }} />
+        
+        <Card style={{ borderRadius: 'var(--radius-lg)', marginBottom: '1rem' }} styles={{ body: { padding: '1.5rem' } }}>
+          <Text strong style={{ fontSize: '1.1rem' }}>题目 {currentIndex + 1}</Text>
+        </Card>
 
-            <Card style={{ borderRadius: 16, marginBottom: '1rem' }} styles={{ body: { padding: '1.5rem' } }}>
-              <Paragraph style={{ fontSize: '1.1rem', marginBottom: '1.5rem', lineHeight: 1.8 }}>
-                {currentQuestion.content}
-              </Paragraph>
-
-              <Radio.Group
-                value={selectedAnswer}
-                onChange={(e) => setSelectedAnswer(e.target.value)}
-                style={{ width: '100%' }}
-              >
-                <Space direction="vertical" style={{ width: '100%' }}>
-                  {currentQuestion.options.map((option, index) => {
-                    const optionKey = String.fromCharCode(65 + index)
-                    let bgColor = ''
-                    let borderColor = 'rgba(0,0,0,0.1)'
-
-                    if (showResult) {
-                      if (optionKey === currentQuestion.answer) {
-                        bgColor = '#DCFCE7'
-                        borderColor = '#10B981'
-                      } else if (optionKey === selectedAnswer && !isCorrect) {
-                        bgColor = '#FEE2E2'
-                        borderColor = '#EF4444'
-                      }
-                    } else if (selectedAnswer === optionKey) {
-                      borderColor = '#2563EB'
-                      bgColor = '#EFF6FF'
-                    }
-
-                    return (
-                      <Card
-                        key={option.id}
-                        hoverable={!showResult}
-                        onClick={() => !showResult && setSelectedAnswer(optionKey)}
-                        style={{
-                          borderRadius: 12,
-                          background: bgColor || 'white',
-                          border: `2px solid ${borderColor}`,
-                          cursor: showResult ? 'default' : 'pointer',
-                          transition: 'all 0.2s',
-                        }}
-                        styles={{ body: { padding: '1rem' } }}
-                      >
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                          <div style={{
-                            width: 32,
-                            height: 32,
-                            borderRadius: '50%',
-                            background: selectedAnswer === optionKey || (showResult && optionKey === currentQuestion.answer) ? '#2563EB' : '#e5e7eb',
-                            color: 'white',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            fontWeight: 600,
-                          }}>
-                            {optionKey}
-                          </div>
-                          <Text style={{ fontSize: '1rem' }}>{option.option_content}</Text>
-                        </div>
-                      </Card>
-                    )
-                  })}
-                </Space>
-              </Radio.Group>
-            </Card>
-
-            {showResult && (
-              <Card
-                style={{
-                  borderRadius: 16,
-                  marginBottom: '1rem',
-                  background: isCorrect ? '#DCFCE7' : '#FEF3C7',
-                  border: `2px solid ${isCorrect ? '#10B981' : '#F59E0B'}`,
-                }}
-                styles={{ body: { padding: '1.25rem' } }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.75rem' }}>
-                  <span style={{ fontSize: '1.5rem' }}>{isCorrect ? '✓' : '✗'}</span>
-                  <Text strong style={{ fontSize: '1.1rem', color: isCorrect ? '#059669' : '#D97706' }}>
-                    {isCorrect ? '回答正确！' : '回答错误'}
-                  </Text>
-                </div>
-                {currentQuestion.analysis && (
-                  <>
-                    <Text type="secondary" style={{ fontSize: '0.9rem' }}>解析：</Text>
-                    <Paragraph style={{ margin: '0.5rem 0 0 0', fontSize: '0.95rem' }}>
-                      {currentQuestion.analysis}
-                    </Paragraph>
-                  </>
-                )}
-              </Card>
-            )}
-
-            <div style={{ display: 'flex', justifyContent: 'center' }}>
-              {!showResult ? (
+        <Card style={{ borderRadius: 'var(--radius-lg)', marginBottom: '1.5rem' }} styles={{ body: { padding: '1.5rem' } }}>
+          <Title level={4} style={{ margin: '0 0 1.5rem 0' }}>{currentQuestion.content}</Title>
+          
+          {/* 填空题：渲染输入框 */}
+          {isFillBlank ? (
+            <div>
+              <TextArea
+                rows={4}
+                placeholder="请输入您的答案..."
+                value={userAnswer}
+                onChange={(e) => setUserAnswer(e.target.value)}
+                disabled={showResult}
+                style={{ marginBottom: '1rem', fontSize: '1rem' }}
+              />
+              {!showResult && (
                 <Button
                   type="primary"
-                  size="large"
-                  onClick={handleSubmitAnswer}
-                  disabled={!selectedAnswer}
-                  style={{ background: '#2563EB', borderRadius: 8, minWidth: 200, height: 48, fontSize: '1rem' }}
+                  onClick={handleSubmitFillBlank}
+                  disabled={!userAnswer.trim()}
+                  style={{ background: 'var(--color-primary)', borderRadius: 'var(--radius-md)' }}
                 >
                   提交答案
                 </Button>
-              ) : (
-                <Button
-                  type="primary"
-                  size="large"
-                  onClick={handleNext}
-                  style={{ background: '#2563EB', borderRadius: 8, minWidth: 200, height: 48, fontSize: '1rem' }}
-                >
-                  {currentIndex < questions.length - 1 ? '下一题' : '完成练习'}
-                </Button>
+              )}
+              {showResult && (
+                <div style={{ marginTop: '1rem', padding: '1rem', background: userAnswer.trim() === currentQuestion.answer.trim() ? '#DCFCE7' : '#FEE2E2', borderRadius: 'var(--radius-md)', border: `2px solid ${userAnswer.trim() === currentQuestion.answer.trim() ? 'var(--color-success)' : 'var(--color-danger)'}` }}>
+                  <Text strong style={{ color: userAnswer.trim() === currentQuestion.answer.trim() ? 'var(--color-success)' : 'var(--color-danger)' }}>
+                    {userAnswer.trim() === currentQuestion.answer.trim() ? '✓ 回答正确！' : '✗ 回答错误'}
+                  </Text>
+                  <div style={{ marginTop: '0.5rem' }}>
+                    <Text type="secondary">您的答案：</Text>
+                    <Text style={{ display: 'block', marginTop: '0.25rem' }}>{userAnswer}</Text>
+                  </div>
+                  <div style={{ marginTop: '0.5rem' }}>
+                    <Text type="secondary">正确答案：</Text>
+                    <Text strong style={{ display: 'block', marginTop: '0.25rem', color: 'var(--color-success)' }}>{currentQuestion.answer}</Text>
+                  </div>
+                  <div style={{ textAlign: 'center', marginTop: '1.5rem' }}>
+                    <Button
+                      type="primary"
+                      size="large"
+                      onClick={handleNext}
+                      style={{ background: 'var(--color-primary)', borderRadius: 'var(--radius-md)', minWidth: 200, height: 48, fontSize: '1rem' }}
+                    >
+                      {currentIndex < questions.length - 1 ? '下一题' : '完成'}
+                    </Button>
+                  </div>
+                </div>
               )}
             </div>
-          </>
-        ) : null}
+          ) : (
+          /* 选择题：渲染选项 */
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+            {Object.entries(currentQuestion.options).map(([optionKey, optionText]) => {
+              let borderColor = 'var(--color-border)'
+              let backgroundColor = 'white'
+              
+              if (showResult) {
+                if (optionKey === currentQuestion.answer) {
+                  borderColor = 'var(--color-success)'
+                  backgroundColor = '#DCFCE7'
+                } else if (optionKey === selectedAnswer && optionKey !== currentQuestion.answer) {
+                  borderColor = 'var(--color-danger)'
+                  backgroundColor = '#FEE2E2'
+                }
+              } else if (selectedAnswer === optionKey) {
+                borderColor = 'var(--color-primary)'
+              }
+
+              return (
+                <div
+                  key={optionKey}
+                  onClick={() => handleSelectAnswer(optionKey)}
+                  style={{
+                    padding: '1rem',
+                    borderRadius: 'var(--radius-md)',
+                    border: `2px solid ${borderColor}`,
+                    background: backgroundColor,
+                    cursor: showResult ? 'default' : 'pointer',
+                    transition: 'all var(--transition-normal)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '1rem',
+                  }}
+                >
+                  <div style={{
+                    width: 32,
+                    height: 32,
+                    borderRadius: '50%',
+                    background: selectedAnswer === optionKey || (showResult && optionKey === currentQuestion.answer)
+                      ? (showResult && optionKey === currentQuestion.answer ? 'var(--color-success)' : showResult && optionKey === selectedAnswer ? 'var(--color-danger)' : 'var(--color-primary)')
+                      : '#e5e7eb',
+                    color: 'white',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontWeight: 600,
+                    flexShrink: 0,
+                  }}>
+                  {/* 选项字母/图标 */}
+                  {(() => {
+                    if (showResult && optionKey === currentQuestion.answer) return <CheckCircleOutlined />
+                    if (showResult && optionKey === selectedAnswer) return <CloseCircleOutlined />
+                    return optionKey
+                  })()}
+                  </div>
+                  <Text style={{ flex: 1 }}>{optionText as string}</Text>
+                </div>
+              )
+            })}
+          </div>
+          )}
+        </Card>
+
+        {showResult && currentQuestion.question_type !== 'fill_blank' && Object.keys(currentQuestion.options).length > 0 && (
+          <div style={{ textAlign: 'center' }}>
+            <Button
+              type="primary"
+              size="large"
+              onClick={handleNext}
+              style={{ background: 'var(--color-primary)', borderRadius: 'var(--radius-md)', minWidth: 200, height: 48, fontSize: '1rem' }}
+            >
+              {currentIndex < questions.length - 1 ? '下一题' : '完成'}
+            </Button>
+          </div>
+        )}
       </Content>
     </Layout>
   )
